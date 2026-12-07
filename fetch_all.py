@@ -23,7 +23,9 @@ TODAY = NOW.strftime('%d/%m')
 BASE      = 'https://angkanet18.com'
 DIRECT_IP = '159.65.133.131'
 
-HISTORY_MAX = 150  # simpan max 150 hari per pasaran (butuh ~14 minggu untuk trek mingguan)
+HISTORY_MAX = 300  # simpan max 300 entry per pasaran (data lama dipertahankan, data baru ditambah tiap run)
+RECENT_DAYS = 365  # baris dari halaman web hanya diterima kalau tanggalnya <= 365 hari ke belakang
+                   # (batas 365 karena tanggal DD/MM tanpa tahun hanya bisa ditebak aman dalam 1 tahun)
 
 # ===== DAFTAR 65 PASARAN =====
 PASARAN = {
@@ -153,12 +155,42 @@ def is_year(result):
     except Exception:
         return False
 
-def is_fake(result):
+def is_fake(result, check_year=True):
     if not result or not re.match(r'^\d{4}$', result):
         return True
-    if is_year(result):
+    if check_year and is_year(result):
         return True
     return any(re.match(p, result) for p in FAKE_PATTERNS)
+
+
+# ===== HELPER TANGGAL (level modul; dipakai extract_all_rows & fetch_paito_harian) =====
+_DATE_PAT = re.compile(r'^(?:(\d{2})[/-](\d{2})[/-](\d{4})|(\d{4})[/-](\d{2})[/-](\d{2}))$')
+_DDMM_PAT = re.compile(r'^(\d{1,2})[/-](\d{1,2})$')
+
+def parse_date(text):
+    m = _DATE_PAT.match(text)
+    if m:
+        if m.group(1):
+            return (int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        return (int(m.group(4)), int(m.group(5)), int(m.group(6)))
+    m2 = _DDMM_PAT.match(text)
+    if m2:
+        dd, mm = int(m2.group(1)), int(m2.group(2))
+        if 1 <= dd <= 31 and 1 <= mm <= 12:
+            year = NOW.year
+            if (mm, dd) > (NOW.month, NOW.day):
+                year -= 1
+            return (year, mm, dd)
+    return None
+
+def is_recent(d_tuple, max_days=None):
+    """Hanya terima tanggal max_days (bawaan RECENT_DAYS) hari ke belakang."""
+    import datetime as _dt
+    try:
+        d_ord = _dt.date(d_tuple[0], d_tuple[1], d_tuple[2]).toordinal()
+        return 0 <= (NOW.toordinal() - d_ord) <= (max_days or RECENT_DAYS)
+    except Exception:
+        return False
 
 
 # ===== HISTORY HELPER =====
@@ -183,7 +215,7 @@ def update_history(old_data: dict, new_result: str, date_str: str) -> list:
     else:
         history = [{'date': date_str, 'result': new_result}] + history
 
-    # Sort descending tanggal, potong 30
+    # Sort descending tanggal, potong HISTORY_MAX
     history.sort(key=lambda h: h.get('date', ''), reverse=True)
     return history[:HISTORY_MAX]
 
@@ -249,7 +281,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
 
     today_ord = NOW.toordinal()
 
-    def is_recent(d_tuple, max_days=150):
+    def is_recent(d_tuple, max_days=RECENT_DAYS):
         """Hanya terima tanggal max_days hari ke belakang, tolak yg jadul."""
         try:
             import datetime as _dt
@@ -271,7 +303,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
                 d = parse_date(t)
                 if d:
                     date_found = d
-            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t):
+            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t, False):
                 result_found = t
             if date_found and result_found:
                 break
@@ -324,7 +356,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
             t = c.get_text(strip=True)
             if date_found is None:
                 date_found = parse_date(t)
-            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t):
+            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t, False):
                 result_found = t
         if date_found and result_found and is_recent(date_found):
             ds = f"{date_found[0]:04d}-{date_found[1]:02d}-{date_found[2]:02d}"
@@ -345,7 +377,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
         el_pos     = {id(el): i for i, el in enumerate(all_els)}
 
         # Kumpulkan semua posisi elemen yang berisi tanggal valid (teks pendek saja)
-        # Hanya tanggal recent (max 150 hari), abaikan tanggal jadul dari meta/script
+        # Hanya tanggal recent (max RECENT_DAYS hari), abaikan tanggal jadul dari meta/script
         date_pos_list = []
         for el in all_els:
             if not hasattr(el, 'get_text'):
@@ -363,7 +395,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
             result_found = None
             for item in line.find_all(class_='paito-row-item'):
                 t = item.get_text(strip=True)
-                if re.match(r'^\d{4}$', t) and not is_fake(t):
+                if re.match(r'^\d{4}$', t) and not is_fake(t, False):
                     result_found = t
                     break
             if not result_found:
@@ -407,7 +439,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
                 candidate = ''.join(digits)
             else:
                 candidate = item.get_text(strip=True)
-            if re.match(r'^\d{4}$', candidate) and not is_fake(candidate):
+            if re.match(r'^\d{4}$', candidate) and not is_fake(candidate, False):
                 items_in_line.append(candidate)
         if items_in_line:
             all_lines.append(items_in_line)
@@ -510,7 +542,7 @@ def extract_result(html):
             t = el.get_text(strip=True)
             if date_found is None:
                 date_found = parse_dt(t)
-            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t):
+            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t, False):
                 result_found = t
             if date_found and result_found:
                 break
@@ -994,7 +1026,7 @@ def main():
                            )}
 
     for key, (path, name) in PASARAN.items():
-        if key in harian and re.match(r'^\d{4}$', harian[key]) and not is_fake(harian[key]):
+        if key not in PASARAN_MINGGUAN and key in harian and re.match(r'^\d{4}$', harian[key]) and not is_fake(harian[key]):
             # Ambil tanggal akurat dari harian_hist jika ada
             # harian_hist[key] = list of {date, result} urut desc
             h_rows = harian_hist.get(key, []) if harian_hist else []
@@ -1030,7 +1062,7 @@ def main():
                 new_fd_t = tuple(new_fd)
                 if old_fd is not None:
                     # Tolak hanya jika data baru LEBIH LAMA dari data tersimpan
-                    if new_fd_t < tuple(old_fd):
+                    if new_fd_t < tuple(old_fd) and key not in PASARAN_MINGGUAN:
                         should_overwrite = False
                 # Jika tidak ada old_fd: selalu overwrite (data baru selalu lebih baik dari kosong)
                 # TIDAK cek new_fd_t < today_t karena banyak pasaran result-nya kemarin tapi valid
@@ -1054,12 +1086,17 @@ def main():
                 # update_history: tambahkan result dengan entry_date (tanggal akurat dari HTML)
                 # TIDAK duplikasi ke TODAY_STR — entry_date sudah akurat dari HTML
                 base_history = update_history(old, entry['result'], entry_date)
+                if key in PASARAN_MINGGUAN:
+                    # buang entry 'masa depan' hasil salah tempel sebelumnya
+                    base_history = [h for h in base_history if h.get('date', '') <= entry_date]
                 # Buang entry >= entry_date (sudah dihandle update_history)
                 extra = [e for e in extra if e.get('date','') < entry_date]
                 # Merge extra_history dari halaman (backfill otomatis)
                 if extra:
                     base_history = merge_rows_into_history(base_history, extra)
                 entry['history'] = base_history
+                if old.get('bf_stop'):
+                    entry['bf_stop'] = old['bf_stop']   # ingat: backfill hari ini sudah dicoba
                 result_data[key] = entry
                 print(f"  [{key.upper():6s}] History: {len(entry['history'])} entry")
             else:
@@ -1096,6 +1133,7 @@ def main():
         for k in PASARAN
         if len(result_data.get(k, {}).get('history', [])) < BACKFILL_THRESHOLD
         and result_data.get(k, {}).get('result', '----') != '----'
+        and result_data.get(k, {}).get('bf_stop') != TODAY_STR   # hari ini halaman sudah dicoba & tidak menambah data
     ]
 
     if needs_backfill:
@@ -1153,6 +1191,10 @@ def main():
                     new_hist = merge_rows_into_history(cur_hist, rows)
                     result_data[key]['history'] = new_hist
                     added = len(new_hist) - len(cur_hist)
+                    if added <= 0:
+                        result_data[key]['bf_stop'] = TODAY_STR   # tidak ada tambahan → jangan fetch lagi sampai besok
+                    else:
+                        result_data[key].pop('bf_stop', None)
                     print(f"  [BF {key.upper():6s}] {len(new_hist)} entry (+{added})"
                           f"  [{rows[-1]['date']} → {rows[0]['date']}]")
                 else:
