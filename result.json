@@ -77696,10 +77696,11 @@
     ]
   },
   "_meta": {
-    "updated": "2026-12-08 11:55 WIB",
+    "updated": "2026-12-08 23:22 WIB",
     "date": "08/12",
     "today_str": "2026-12-08",
     "total": 64,
-    "history_max": 300
+    "history_max": 300,
+    "base": "https://angkanet38.com"
   }
 }
