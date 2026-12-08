@@ -20,8 +20,76 @@ WIB = timezone(timedelta(hours=7))
 NOW = datetime.now(WIB)
 TODAY = NOW.strftime('%d/%m')
 
-BASE      = 'https://angkanet18.com'
-DIRECT_IP = '159.65.133.131'
+# ===== DOMAIN ANGKANET (sering ganti) =====
+# Urutan pencarian domain yang hidup:
+#   1) env ANGKANET_BASE  2) file base_url.txt  3) _meta.base di result.json (domain run terakhir)
+#   4) KNOWN_BASES  5) scan angkanet{N}.com  (N=1..99)
+# Domain lama yang redirect ke domain baru ikut terdeteksi (pakai URL akhir setelah redirect).
+import os
+from urllib.parse import urlparse
+from concurrent.futures import ThreadPoolExecutor
+
+KNOWN_BASES = ['https://angkanet38.com', 'https://angkanet18.com']
+PROBE_PATH  = '/data-pengeluaran-togel-hongkong-pools/'
+PROBE_MARK  = 'Hongkong Pools'
+DIRECT_IP   = 'no-direct-ip'   # IP langsung dimatikan: IP lama tidak ikut pindah domain
+
+
+def _probe_base(base, timeout=8):
+    """Return base final (scheme://host) kalau situs angkanet asli hidup di sini, selain itu None."""
+    try:
+        r = requests.get(base.rstrip('/') + PROBE_PATH,
+                         headers={'User-Agent': 'Mozilla/5.0'},
+                         timeout=timeout, verify=False, allow_redirects=True)
+        if r.status_code == 200 and len(r.text) > 3000 and PROBE_MARK in r.text:
+            u = urlparse(r.url)
+            return f'{u.scheme}://{u.netloc}'
+    except Exception:
+        pass
+    return None
+
+
+def resolve_base():
+    cands = []
+    if os.environ.get('ANGKANET_BASE'):
+        cands.append(os.environ['ANGKANET_BASE'].strip())
+    try:
+        with open('base_url.txt', encoding='utf-8') as f:
+            cands.append(f.readline().strip())
+    except Exception:
+        pass
+    try:
+        with open('result.json', encoding='utf-8') as f:
+            cands.append(json.load(f).get('_meta', {}).get('base', ''))
+    except Exception:
+        pass
+    cands += KNOWN_BASES
+    seen = set()
+    for c in cands:
+        if not c or c in seen:
+            continue
+        seen.add(c)
+        if not c.startswith('http'):
+            c = 'https://' + c
+        ok = _probe_base(c)
+        if ok:
+            print(f"[BASE] pakai {ok}" + (f"  (dari {c})" if ok != c.rstrip('/') else ''))
+            return ok
+        print(f"[BASE] {c} tidak hidup")
+    print("[BASE] semua kandidat gagal, scan angkanet{N}.com ...")
+    urls = [f'https://angkanet{n}.com' for n in range(1, 100)
+            if f'https://angkanet{n}.com' not in seen]
+    with ThreadPoolExecutor(max_workers=20) as ex:
+        for ok in ex.map(lambda u: _probe_base(u, 5), urls):
+            if ok:
+                print(f"[BASE] ketemu lewat scan: {ok}")
+                return ok
+    print(f"[BASE] TIDAK ketemu, terpaksa {KNOWN_BASES[0]}")
+    return KNOWN_BASES[0]
+
+
+BASE      = resolve_base()
+BASE_HOST = urlparse(BASE).netloc
 
 HISTORY_MAX = 300  # simpan max 300 entry per pasaran (data lama dipertahankan, data baru ditambah tiap run)
 RECENT_DAYS = 365  # baris dari halaman web hanya diterima kalau tanggalnya <= 365 hari ke belakang
@@ -220,6 +288,90 @@ def update_history(old_data: dict, new_result: str, date_str: str) -> list:
     return history[:HISTORY_MAX]
 
 
+
+# ===== FORMAT BARU: GRID TEKS POLOS (tanpa tanggal) =====
+USE_PAITO_HARIAN = False   # /paito-harian/ sekarang cuma portal link, bukan tabel result
+HOME_RESULTS = {}          # path -> ((y,m,d), 'dddd') dari tabel beranda (tanggal akurat)
+
+
+def extract_grid_flat(html):
+    """Halaman keluaran format baru: grid 7 kolom '1234 5678 ...' lama→baru, diakhiri 'xxxx'.
+    Ambil run token 4-digit terpanjang (ticker/sidebar selalu terputus nama pasaran)."""
+    if not html or len(html) < 200:
+        return []
+    soup = BeautifulSoup(html, 'html.parser')
+    for t in soup(['script', 'style']):
+        t.decompose()
+    best, cur = [], []
+    for tok in soup.get_text(' ').split():
+        if re.fullmatch(r'\d{4}|[xX]{4}', tok):
+            cur.append(tok)
+        else:
+            if len(cur) > len(best):
+                best = cur
+            cur = []
+    if len(cur) > len(best):
+        best = cur
+    while best and best[-1].lower() == 'xxxx':
+        best = best[:-1]
+    return best if len(best) >= 20 else []
+
+
+def fetch_home_results():
+    """Beranda: tabel Market | Live | Result — tanggal + angka tiap pasaran. Return {path: (date_tuple, result)}."""
+    out = {}
+    try:
+        r = requests.get(BASE + '/', headers=dict(HEADERS), timeout=20, verify=False, allow_redirects=True)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, 'html.parser')
+        for tr in soup.find_all('tr'):
+            tds = tr.find_all('td')
+            if len(tds) < 2:
+                continue
+            path = None
+            for a in tr.find_all('a', href=True):
+                if '/data-pengeluaran-togel-' in a['href']:
+                    path = urlparse(a['href']).path
+                    if not path.endswith('/'):
+                        path += '/'
+                    break
+            if not path:
+                continue
+            txt = tds[-1].get_text(' ', strip=True)
+            m = re.search(r'(\d{2})-(\d{2})-(\d{4})', txt)
+            if not m:
+                continue
+            digits = re.findall(r'\d', txt.replace(m.group(0), ''))
+            if len(digits) != 4:
+                continue
+            out[path] = ((int(m.group(3)), int(m.group(2)), int(m.group(1))), ''.join(digits))
+        print(f"[HOME] {len(out)} pasaran terbaca dari beranda {BASE}")
+    except Exception as e:
+        print(f"[HOME] GAGAL: {e}")
+    return out
+
+
+def _rows_from_flat(flat, anchor_date, skip):
+    """flat lama→baru; elemen terakhir = anchor_date; mundur melewati hari libur."""
+    import datetime as _d
+    try:
+        cur = _d.date.fromisoformat(anchor_date)
+    except Exception:
+        cur = _d.date(NOW.year, NOW.month, NOW.day) - _d.timedelta(days=1)
+    skip = skip or set()
+    while cur.weekday() in skip:
+        cur -= _d.timedelta(days=1)
+    rows = []
+    for r in reversed(flat):
+        rows.append({'date': cur.isoformat(), 'result': r})
+        cur -= _d.timedelta(days=1)
+        while cur.weekday() in skip:
+            cur -= _d.timedelta(days=1)
+        if len(rows) >= HISTORY_MAX:
+            break
+    return rows
+
+
 # ===== EKSTRAK SEMUA BARIS HISTORIS DARI HTML =====
 def detect_active_weekdays(history: list) -> set:
     """
@@ -246,7 +398,7 @@ def detect_active_weekdays(history: list) -> set:
     return active
 
 
-def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=None):
+def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=None, expect_last=None):
     """
     Ambil SEMUA baris valid (tanggal + result) dari HTML satu halaman pasaran.
     Return: [{'date': 'YYYY-MM-DD', 'result': '1234'}, ...]  descending tanggal.
@@ -254,6 +406,15 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
     """
     if not html or len(html) < 200:
         return []
+
+    # Format baru (grid teks polos, tanpa tanggal): pakai anchor, jangan lewat strategi lama
+    if 'paito-line' not in html:
+        _g = extract_grid_flat(html)
+        if _g:
+            if expect_last and _g[-1] != expect_last:
+                print(f"    grid terakhir {_g[-1]} != {expect_last} (halaman belum update?) — dilewati")
+                return []
+            return _rows_from_flat(_g, anchor_date, libur_days)
 
     soup = BeautifulSoup(html, 'html.parser')
     date_pat = re.compile(
@@ -574,13 +735,9 @@ def extract_result(html):
             valid_b.sort(key=lambda x: x[0])
             return list(valid_b[-1][0]), valid_b[-1][1]
 
-    # ── Fallback: ambil angka 4 digit pertama ──
-    last_valid = None
-    for tag in soup.find_all(['span', 'td', 'div']):
-        t = tag.get_text(strip=True)
-        if re.match(r'^\d{4}$', t) and not is_fake(t):
-            last_valid = t
-    return None, last_valid
+    # Fallback "angka 4 digit sembarang" DIMATIKAN: di format baru itu mengambil angka ticker
+    # pasaran lain (mis. HKL masuk ke HK). Lebih baik 'belum' daripada angka salah.
+    return None, None
 
 
 # ===== PAITO HARIAN =====
@@ -698,7 +855,6 @@ def fetch_paito_harian():
     html = None
     for url, hdrs in [
         (PAITO_HARIAN_URL,                       dict(HEADERS)),
-        (f'https://{DIRECT_IP}/paito-harian/',   {**HEADERS, 'Host': 'angkanet18.com'}),
     ]:
         try:
             time.sleep(0.5)
@@ -873,7 +1029,6 @@ def fetch_paito_harian():
 def fetch_pasaran(key, path, name):
     urls_to_try = [
         (BASE + path,                  dict(HEADERS)),
-        (f'https://{DIRECT_IP}{path}', {**HEADERS, 'Host': 'angkanet18.com'}),
     ]
 
     last_err = None
@@ -895,6 +1050,17 @@ def fetch_pasaran(key, path, name):
             resp.raise_for_status()
             html_text   = resp.text
             fetch_date, result = extract_result(html_text)
+            grid = []
+            if fetch_date is None and 'paito-line' not in html_text:
+                grid = extract_grid_flat(html_text)
+                if grid:
+                    hm = HOME_RESULTS.get(path)
+                    if not hm:
+                        print(f"  [{key.upper():6s}] grid ada tapi tanggal beranda tidak ada — dilewati (tidak menebak tanggal)")
+                        last_err = 'tanggal tidak diketahui'
+                        continue
+                    fetch_date = list(hm[0])
+                    result = hm[1]
             # Ambil semua baris historis sekaligus dari HTML yang sama (zero request tambahan)
             # anchor_date: tanggal result terbaru agar Strategy F tidak geser
             # Tentukan anchor untuk Strategy F:
@@ -917,6 +1083,8 @@ def fetch_pasaran(key, path, name):
                           if len(x.get_text(strip=True))==4 and x.get_text(strip=True).isdigit()]
                 if _items:
                     _last_val = _items[-1]
+            if grid:
+                _last_val = grid[-1]
             if _last_val and _last_val == result:
                 _anc = _fd  # paito sudah update
             else:
@@ -926,6 +1094,9 @@ def fetch_pasaran(key, path, name):
                 _anc -= _dt_anc.timedelta(days=1)
             anchor = _anc.isoformat()
             all_rows    = extract_all_rows(html_text, anchor_date=anchor, libur_days=_skip)
+            if grid and _last_val != result:
+                # grid belum memuat result terbaru (beranda lebih cepat): sisipkan result di tanggalnya
+                all_rows = [{'date': _fd.isoformat(), 'result': result}] + all_rows
             # Untuk pasaran mingguan, active_weekdays akan dideteksi saat backfill
             # (saat ini belum ada history akurat, skip dulu)
 
@@ -1005,7 +1176,9 @@ def main():
     result_data = {k: v for k, v in saved.items() if k in PASARAN or k.startswith('_')}
 
     # ── STEP 1: Fetch paito-harian ──
-    harian, harian_hist = fetch_paito_harian()
+    global HOME_RESULTS
+    HOME_RESULTS = fetch_home_results()
+    harian, harian_hist = fetch_paito_harian() if USE_PAITO_HARIAN else ({}, {})
 
     # ── PHANTOM DETECTION ──
     # Kalau nilai yang sama muncul di >10 market sekaligus → elemen statis, bukan result asli
@@ -1165,7 +1338,6 @@ def main():
         print(f"  [BF {key.upper():6s}] Fetch {BASE+path}  (hist: {len(cur_hist)}){''}")
         for url, hdrs in [
             (BASE + path, dict(HEADERS)),
-            (f'https://{DIRECT_IP}{path}', {**HEADERS, 'Host': 'angkanet18.com'}),
         ]:
             try:
                 time.sleep(0.5)
@@ -1186,7 +1358,8 @@ def main():
                     bf_anchor = (_dt2.date(TODAY_TUPLE[0], TODAY_TUPLE[1], TODAY_TUPLE[2]) - _dt2.timedelta(days=1)).isoformat()
                 # Deteksi pola hari aktif dari history yang sudah punya tanggal akurat
                 aw = detect_active_weekdays(cur_hist) if key in PASARAN_MINGGUAN else set()
-                rows = extract_all_rows(r.text, anchor_date=bf_anchor, active_weekdays=aw if aw else None, libur_days=PASARAN_LIBUR.get(key, set()))
+                rows = extract_all_rows(r.text, anchor_date=bf_anchor, active_weekdays=aw if aw else None, libur_days=PASARAN_LIBUR.get(key, set()),
+                                       expect_last=(cur_hist[0]['result'] if cur_hist else None))
                 if rows:
                     new_hist = merge_rows_into_history(cur_hist, rows)
                     result_data[key]['history'] = new_hist
@@ -1260,6 +1433,7 @@ def main():
         'today_str':   TODAY_STR,
         'total':       len(PASARAN),
         'history_max': HISTORY_MAX,
+        'base':        BASE,
     }
 
     with open('result.json', 'w', encoding='utf-8') as f:
