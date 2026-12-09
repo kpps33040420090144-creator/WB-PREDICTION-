@@ -1061,6 +1061,15 @@ def fetch_pasaran(key, path, name):
                         continue
                     fetch_date = list(hm[0])
                     result = hm[1]
+            # FALLBACK: halaman pasaran tak terbaca (format berubah / halaman kosong) tapi beranda punya result+tanggal akurat
+            home_only = False
+            if not result:
+                hm2 = HOME_RESULTS.get(path)
+                if hm2:
+                    fetch_date = list(hm2[0])
+                    result = hm2[1]
+                    home_only = True
+                    print(f"  [{key.upper():6s}] halaman tak terbaca (len={len(html_text)}, paito-line={'paito-line' in html_text}) — pakai result beranda {result} [{fetch_date[0]:04d}-{fetch_date[1]:02d}-{fetch_date[2]:02d}]")
             # Ambil semua baris historis sekaligus dari HTML yang sama (zero request tambahan)
             # anchor_date: tanggal result terbaru agar Strategy F tidak geser
             # Tentukan anchor untuk Strategy F:
@@ -1094,6 +1103,8 @@ def fetch_pasaran(key, path, name):
                 _anc -= _dt_anc.timedelta(days=1)
             anchor = _anc.isoformat()
             all_rows    = extract_all_rows(html_text, anchor_date=anchor, libur_days=_skip)
+            if home_only:
+                all_rows = []   # halaman tak terbaca: jangan menebak history, cukup result beranda
             if grid and _last_val != result:
                 # grid belum memuat result terbaru (beranda lebih cepat): sisipkan result di tanggalnya
                 all_rows = [{'date': _fd.isoformat(), 'result': result}] + all_rows
