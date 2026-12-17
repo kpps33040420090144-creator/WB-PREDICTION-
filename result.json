@@ -8,7 +8,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Hongkong Pools",
     "history": [
       {
@@ -1222,7 +1222,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Hongkong Lotto",
     "history": [
       {
@@ -2436,7 +2436,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Singapore",
     "history": [
       {
@@ -3650,7 +3650,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Sydney Pools",
     "history": [
       {
@@ -4864,7 +4864,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Sydney Lotto",
     "history": [
       {
@@ -6070,17 +6070,21 @@
     ]
   },
   "kam": {
-    "result": "7616",
+    "result": "4156",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Kamboja",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "4156"
+      },
       {
         "date": "2026-12-16",
         "result": "7616"
@@ -7276,10 +7280,6 @@
       {
         "date": "2026-02-21",
         "result": "7603"
-      },
-      {
-        "date": "2026-02-20",
-        "result": "0498"
       }
     ]
   },
@@ -7292,7 +7292,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Bullseye NZ",
     "history": [
       {
@@ -8506,7 +8506,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "China Pools",
     "history": [
       {
@@ -9720,7 +9720,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Japan",
     "history": [
       {
@@ -10934,7 +10934,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Taiwan",
     "history": [
       {
@@ -12148,7 +12148,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "PCSO",
     "history": [
       {
@@ -13362,7 +13362,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Toto Macau 13",
     "history": [
       {
@@ -14576,7 +14576,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Toto Macau 16",
     "history": [
       {
@@ -15790,7 +15790,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Toto Macau 19",
     "history": [
       {
@@ -17004,7 +17004,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Toto Macau 22",
     "history": [
       {
@@ -18218,7 +18218,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Toto Macau 00",
     "history": [
       {
@@ -19432,7 +19432,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Toto Macau 23",
     "history": [
       {
@@ -20646,7 +20646,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Morocco 03:00",
     "history": [
       {
@@ -21860,7 +21860,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Morocco 18:00",
     "history": [
       {
@@ -23074,7 +23074,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Morocco 21:00",
     "history": [
       {
@@ -24288,7 +24288,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Morocco 23:59",
     "history": [
       {
@@ -25502,7 +25502,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Germany Plus5",
     "history": [
       {
@@ -26716,7 +26716,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Oregon 04:00",
     "history": [
       {
@@ -27922,17 +27922,21 @@
     ]
   },
   "or7": {
-    "result": "7466",
+    "result": "5665",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Oregon 07:00",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "5665"
+      },
       {
         "date": "2026-12-16",
         "result": "7466"
@@ -29128,25 +29132,25 @@
       {
         "date": "2026-01-03",
         "result": "4602"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "0243"
       }
     ]
   },
   "or10": {
-    "result": "4658",
+    "result": "6915",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Oregon 10:00",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "6915"
+      },
       {
         "date": "2026-12-16",
         "result": "4658"
@@ -30342,10 +30346,6 @@
       {
         "date": "2026-02-21",
         "result": "6802"
-      },
-      {
-        "date": "2026-02-20",
-        "result": "5329"
       }
     ]
   },
@@ -30358,7 +30358,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Oregon 13:00",
     "history": [
       {
@@ -31572,7 +31572,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "NC Day",
     "history": [
       {
@@ -32778,17 +32778,21 @@
     ]
   },
   "nce": {
-    "result": "9123",
+    "result": "6026",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "NC Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "6026"
+      },
       {
         "date": "2026-12-16",
         "result": "9123"
@@ -33984,10 +33988,6 @@
       {
         "date": "2026-01-05",
         "result": "1429"
-      },
-      {
-        "date": "2026-01-03",
-        "result": "9470"
       }
     ]
   },
@@ -34000,7 +34000,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Georgia Midday",
     "history": [
       {
@@ -35206,17 +35206,21 @@
     ]
   },
   "geoe": {
-    "result": "1672",
+    "result": "9650",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Georgia Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "9650"
+      },
       {
         "date": "2026-12-16",
         "result": "1672"
@@ -36412,25 +36416,25 @@
       {
         "date": "2026-02-21",
         "result": "0960"
-      },
-      {
-        "date": "2026-02-20",
-        "result": "3536"
       }
     ]
   },
   "geon": {
-    "result": "9468",
+    "result": "0118",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Georgia Night",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "0118"
+      },
       {
         "date": "2026-12-16",
         "result": "9468"
@@ -37626,10 +37630,6 @@
       {
         "date": "2026-02-21",
         "result": "3841"
-      },
-      {
-        "date": "2026-02-20",
-        "result": "7522"
       }
     ]
   },
@@ -37642,7 +37642,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Texas Day",
     "history": [
       {
@@ -38856,7 +38856,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Texas Morning",
     "history": [
       {
@@ -40062,17 +40062,21 @@
     ]
   },
   "txe": {
-    "result": "8320",
+    "result": "5144",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Texas Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "5144"
+      },
       {
         "date": "2026-12-16",
         "result": "8320"
@@ -41268,25 +41272,25 @@
       {
         "date": "2026-01-02",
         "result": "3877"
-      },
-      {
-        "date": "2026-01-01",
-        "result": "2148"
       }
     ]
   },
   "txn": {
-    "result": "3367",
+    "result": "5873",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Texas Night",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "5873"
+      },
       {
         "date": "2026-12-16",
         "result": "3367"
@@ -42482,10 +42486,6 @@
       {
         "date": "2026-02-20",
         "result": "9239"
-      },
-      {
-        "date": "2026-02-19",
-        "result": "2200"
       }
     ]
   },
@@ -42498,7 +42498,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "New York Midday",
     "history": [
       {
@@ -43704,17 +43704,21 @@
     ]
   },
   "nye": {
-    "result": "8017",
+    "result": "0938",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "New York Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "0938"
+      },
       {
         "date": "2026-12-16",
         "result": "8017"
@@ -44910,10 +44914,6 @@
       {
         "date": "2026-02-21",
         "result": "2294"
-      },
-      {
-        "date": "2026-02-20",
-        "result": "8244"
       }
     ]
   },
@@ -44926,7 +44926,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "NJ Midday",
     "history": [
       {
@@ -46132,17 +46132,21 @@
     ]
   },
   "nje": {
-    "result": "1076",
+    "result": "2625",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "NJ Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "2625"
+      },
       {
         "date": "2026-12-16",
         "result": "1076"
@@ -47338,10 +47342,6 @@
       {
         "date": "2026-02-21",
         "result": "6340"
-      },
-      {
-        "date": "2026-02-20",
-        "result": "0941"
       }
     ]
   },
@@ -47354,7 +47354,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Florida Midday",
     "history": [
       {
@@ -48560,17 +48560,21 @@
     ]
   },
   "fle": {
-    "result": "0331",
+    "result": "9821",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Florida Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "9821"
+      },
       {
         "date": "2026-12-16",
         "result": "0331"
@@ -49766,10 +49770,6 @@
       {
         "date": "2026-01-03",
         "result": "5635"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "7058"
       }
     ]
   },
@@ -49782,7 +49782,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Illinois Midday",
     "history": [
       {
@@ -50988,17 +50988,21 @@
     ]
   },
   "ile": {
-    "result": "7018",
+    "result": "6863",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Illinois Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "6863"
+      },
       {
         "date": "2026-12-16",
         "result": "7018"
@@ -52194,10 +52198,6 @@
       {
         "date": "2026-01-03",
         "result": "9735"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "3350"
       }
     ]
   },
@@ -52210,7 +52210,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Indiana Midday",
     "history": [
       {
@@ -53416,17 +53416,21 @@
     ]
   },
   "inde": {
-    "result": "5591",
+    "result": "0172",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Indiana Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "0172"
+      },
       {
         "date": "2026-12-16",
         "result": "5591"
@@ -54622,10 +54626,6 @@
       {
         "date": "2026-01-05",
         "result": "9885"
-      },
-      {
-        "date": "2026-01-03",
-        "result": "4222"
       }
     ]
   },
@@ -54638,7 +54638,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Kentucky Midday",
     "history": [
       {
@@ -55844,17 +55844,21 @@
     ]
   },
   "kye": {
-    "result": "7510",
+    "result": "6642",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Kentucky Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "6642"
+      },
       {
         "date": "2026-12-16",
         "result": "7510"
@@ -57050,10 +57054,6 @@
       {
         "date": "2026-01-05",
         "result": "1370"
-      },
-      {
-        "date": "2026-01-03",
-        "result": "9780"
       }
     ]
   },
@@ -57066,7 +57066,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Maryland Midday",
     "history": [
       {
@@ -58272,17 +58272,21 @@
     ]
   },
   "mde": {
-    "result": "9501",
+    "result": "3652",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Maryland Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "3652"
+      },
       {
         "date": "2026-12-16",
         "result": "9501"
@@ -59478,10 +59482,6 @@
       {
         "date": "2026-01-03",
         "result": "5126"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "9470"
       }
     ]
   },
@@ -59494,7 +59494,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Michigan Midday",
     "history": [
       {
@@ -60700,17 +60700,21 @@
     ]
   },
   "mie": {
-    "result": "9779",
+    "result": "1139",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Michigan Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "1139"
+      },
       {
         "date": "2026-12-16",
         "result": "9779"
@@ -61906,10 +61910,6 @@
       {
         "date": "2026-01-02",
         "result": "5743"
-      },
-      {
-        "date": "2026-01-01",
-        "result": "6388"
       }
     ]
   },
@@ -61922,7 +61922,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Missouri Midday",
     "history": [
       {
@@ -63128,17 +63128,21 @@
     ]
   },
   "moe": {
-    "result": "3633",
+    "result": "9296",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Missouri Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "9296"
+      },
       {
         "date": "2026-12-16",
         "result": "3633"
@@ -64334,10 +64338,6 @@
       {
         "date": "2026-01-03",
         "result": "8323"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "9543"
       }
     ]
   },
@@ -64350,7 +64350,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "WDC Midday",
     "history": [
       {
@@ -65556,17 +65556,21 @@
     ]
   },
   "wde": {
-    "result": "7112",
+    "result": "8603",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "WDC Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "8603"
+      },
       {
         "date": "2026-12-16",
         "result": "7112"
@@ -66762,10 +66766,6 @@
       {
         "date": "2026-01-03",
         "result": "1673"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "5799"
       }
     ]
   },
@@ -66778,7 +66778,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Connecticut Day",
     "history": [
       {
@@ -67984,17 +67984,21 @@
     ]
   },
   "ctn": {
-    "result": "0768",
+    "result": "6758",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Connecticut Night",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "6758"
+      },
       {
         "date": "2026-12-16",
         "result": "0768"
@@ -69190,10 +69194,6 @@
       {
         "date": "2026-01-03",
         "result": "4437"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "2373"
       }
     ]
   },
@@ -69206,7 +69206,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Virginia Day",
     "history": [
       {
@@ -70412,17 +70412,21 @@
     ]
   },
   "van": {
-    "result": "2768",
+    "result": "2930",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Virginia Night",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "2930"
+      },
       {
         "date": "2026-12-16",
         "result": "2768"
@@ -71618,10 +71622,6 @@
       {
         "date": "2026-01-05",
         "result": "1075"
-      },
-      {
-        "date": "2026-01-03",
-        "result": "1046"
       }
     ]
   },
@@ -71634,7 +71634,7 @@
       17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Tennessee Midday",
     "history": [
       {
@@ -72840,17 +72840,21 @@
     ]
   },
   "tne": {
-    "result": "3335",
+    "result": "6916",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Tennessee Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "6916"
+      },
       {
         "date": "2026-12-16",
         "result": "3335"
@@ -74046,10 +74050,6 @@
       {
         "date": "2026-01-03",
         "result": "6825"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "2150"
       }
     ]
   },
@@ -74062,7 +74062,7 @@
       16
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Tennessee Morning",
     "history": [
       {
@@ -75268,17 +75268,21 @@
     ]
   },
   "cal": {
-    "result": "8654",
+    "result": "3740",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "California",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "3740"
+      },
       {
         "date": "2026-12-16",
         "result": "8654"
@@ -76474,25 +76478,25 @@
       {
         "date": "2026-01-03",
         "result": "6861"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "0601"
       }
     ]
   },
   "wie": {
-    "result": "1384",
+    "result": "3442",
     "tgl": "17/12",
     "fetch_date": [
       2026,
       12,
-      16
+      17
     ],
     "status": "sudah",
-    "updated": "06:31 WIB",
+    "updated": "11:57 WIB",
     "name": "Wisconsin Evening",
     "history": [
+      {
+        "date": "2026-12-17",
+        "result": "3442"
+      },
       {
         "date": "2026-12-16",
         "result": "1384"
@@ -77688,15 +77692,11 @@
       {
         "date": "2026-01-03",
         "result": "3659"
-      },
-      {
-        "date": "2026-01-02",
-        "result": "0752"
       }
     ]
   },
   "_meta": {
-    "updated": "2026-12-17 06:31 WIB",
+    "updated": "2026-12-17 11:57 WIB",
     "date": "17/12",
     "today_str": "2026-12-17",
     "total": 64,
