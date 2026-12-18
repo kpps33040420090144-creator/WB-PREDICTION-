@@ -29,7 +29,7 @@ import os
 from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 
-KNOWN_BASES = ['https://angkanet38.com', 'https://angkanet18.com']
+KNOWN_BASES = ['https://w10.angkanet34.com', 'https://angkanet34.com', 'https://angkanet38.com', 'https://angkanet18.com']
 PROBE_PATH  = '/data-pengeluaran-togel-hongkong-pools/'
 PROBE_MARK  = 'Hongkong Pools'
 DIRECT_IP   = 'no-direct-ip'   # IP langsung dimatikan: IP lama tidak ikut pindah domain
@@ -79,6 +79,9 @@ def resolve_base():
     print("[BASE] semua kandidat gagal, scan angkanet{N}.com ...")
     urls = [f'https://angkanet{n}.com' for n in range(1, 100)
             if f'https://angkanet{n}.com' not in seen]
+    # subdomain w1..w20 untuk domain yang pernah dipakai (mis. w10.angkanet34.com)
+    urls += [f'https://w{w}.angkanet{n}.com' for n in (34, 38, 18) for w in range(1, 21)
+             if f'https://w{w}.angkanet{n}.com' not in seen]
     with ThreadPoolExecutor(max_workers=20) as ex:
         for ok in ex.map(lambda u: _probe_base(u, 5), urls):
             if ok:
