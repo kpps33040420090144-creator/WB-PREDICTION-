@@ -133,6 +133,7 @@ h2{color:#fff}
   <textarea id="rhCopyBox" readonly rows="8" style="display:none;width:100%;margin-top:6px;font-family:monospace"></textarea>
 </div>
 
+<div class="card k6" id="abCard"><h2>🤖 Scan Otomatis <span id="abSt" style="font-weight:400;font-size:13px"></span></h2><div class="stopHint" style="margin-top:0">Pilih pasaran, centang rumus yang mau diisi (semua kelompok seperti Scan Multi), atur <b>digit · trek · put</b>. Bank terisi sendiri: tanpa scan manual, tanpa centang hasil, tanpa tombol simpan. <b>put</b> = baris uji (panjang trek), <b>trek</b> = jumlah trek yang dicari per digit.</div><details><summary id="abMSum" style="cursor:pointer;font-weight:600">Pilih pasaran</summary><div class="row" style="margin:6px 0"><button id="abMAll" style="flex:0 0 auto">Pilih semua</button><button id="abMNone" style="flex:0 0 auto">Kosongkan</button></div><div id="abChips"></div></details><details style="margin-top:6px"><summary id="abVSum" style="cursor:pointer;font-weight:600">Pilih rumus yang diisi</summary><div class="row" style="margin:6px 0"><button id="abVAll" style="flex:0 0 auto">Semua kelompok</button><button id="abVAi" style="flex:0 0 auto">Hanya AI</button><button id="abVNone" style="flex:0 0 auto">Kosongkan</button></div><div id="abVars" style="display:flex;flex-wrap:wrap;gap:4px 14px"></div></details><div id="abCnt" style="font-size:12.5px;color:var(--mut);margin-top:4px"></div><div style="margin:10px 0 4px;font-weight:600;font-size:13px">Rencana (berlaku untuk semua rumus yang dicentang):</div><div style="font-size:12px;color:var(--mut);margin-bottom:2px">Rumus yang jumlah digitnya tetap (besar kecil, ganjil genap, jarak lemah) atau terbatas isinya (jalur 3, shio 12) hanya dicari sekali per ukuran basisnya, memakai baris digit yang sama; kalau tidak ada, baris dengan digit terbesar.</div><div id="abPlan"></div><div class="row" style="align-items:flex-end;gap:8px;margin-top:8px"><div style="flex:1 1 110px;min-width:100px"><label>Hari</label><select id="abDay" style="width:100%"></select></div><div style="flex:1 1 110px;min-width:100px"><label>Patah</label><select id="abP" style="width:100%"><option value="0">Patah 0</option><option value="1">Patah 1</option><option value="2">Patah 2</option><option value="3">Patah 3</option></select></div></div><label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fg);margin:8px 0 2px"><input type="checkbox" id="abAuto" style="width:20px;height:20px;flex:0 0 auto"> Jalan otomatis saat halaman dibuka / ada result baru</label><label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fg);margin:4px 0"><input type="checkbox" id="abRep" style="width:20px;height:20px;flex:0 0 auto"> Ganti trek otomatis lama saat jalan ulang (trek simpanan manual tidak disentuh)</label><div class="row"><button id="abGo" class="pri">▶ Jalankan sekarang</button><button id="abClear">Hapus trek otomatis</button></div><div id="abProg" style="font-size:13px;color:var(--mut)"></div><div id="abLog" style="font-size:12.5px"></div></div>
 <div class="card k3" id="mlCard">
   <h2>Scan Multi Pasaran</h2>
   <div style="font-size:12.5px;color:var(--mut);margin-bottom:6px">Rumus yang discan dipilih di bawah; baris uji (panjang trek), hari, patah, maks digit, dan stop trek diatur di kartu ini. Pilih beberapa pasaran lalu mulai — hasil tiap pasaran muncul satu per satu, bisa dicentang, digabung, dan disimpan ke Bank Shio.</div>
@@ -2162,6 +2163,184 @@ bkFill();autoRun(false);bkSumRefresh();
   // semua fitur tertutup saat halaman pertama dibuka; ketuk judul untuk buka / tutup
   document.querySelectorAll('.card').forEach(function(c){ fold(c,false); });
   var bg=document.getElementById('bkGet'); if(bg) bg.addEventListener('click',function(){ wbOpenCard('topCard'); wbOpenCard('fltCard'); wbOpenCard('sumCard'); });
+})();
+</script>
+<script>
+/* ===== Scan Otomatis: isi Bank Harian sendiri (semua kelompok rumus) ===== */
+(function(){
+  const G=id=>document.getElementById(id);
+  if(!G('abCard'))return;
+  const KEY='wb_ab_cfg_v1',SIGKEY='wb_ab_sig_v1';
+  const AI3=['ai2dd','ai2dt','ai2db'];
+  const DEF={mkts:[],pos:AI3.slice(),day:'0',P:'0',auto:true,rep:true,
+    rows:[[9,20,200,false],[8,20,160,false],[7,20,120,true],[6,20,80,true],[5,20,50,true],[4,20,40,true],[3,20,25,true],[2,20,18,true],[1,20,9,true]].map(([n,t,p,o])=>({n,on:o,trek:t,put:p}))};   // 8 & 9 digit: tersedia, bawaan mati (centang untuk dipakai)
+  let cfg=JSON.parse(JSON.stringify(DEF));
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&typeof s==='object'){cfg={...cfg,...s};
+      if(Array.isArray(s.rows)&&s.rows.length)cfg.rows=DEF.rows.map(d=>({...d,...(s.rows.find(r=>r&&r.n===d.n)||{})}));}}catch(e){}
+  cfg.pos=(Array.isArray(cfg.pos)?cfg.pos:AI3).filter(k=>VARS[k]);
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}};
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const clamp=(v,a,b,d)=>{v=parseInt(v);return isNaN(v)?d:Math.max(a,Math.min(b,v));};
+  let busy=false;
+  const rhEtaTxt=s=>{s=Math.max(0,Math.round(+s||0));return s<60?s+' dtk':Math.round(s/60)+' mnt';};
+  const shbPut=(a,idx,it)=>{const k=shKey(it);if(idx.has(k))return 0;idx.set(k,a.length);a.push(it);return 1;};
+  const simpan=a=>{try{localStorage.setItem(SHB_KEY,JSON.stringify(a));}catch(e){return false;}shbSet(a);return true;};
+
+  // jumlah digit basis yang benar-benar dipakai mesin untuk rumus k bila diminta n digit (sama dengan rhSearch)
+  const effN=(k,n)=>{const V=VARS[k];if(V.bbfs)return Math.max(1,Math.min(V.mod-1,n));return V.rng?8:(V.fixN||(V.n1?1:0)||Math.max(1,Math.min(V.mod,n)));};
+  // satu pencarian per ukuran basis: pakai baris yang digitnya persis sama bila ada, kalau tidak baris digit terbesar
+  function planFor(k){const map=new Map();cfg.rows.filter(r=>r.on).forEach(r=>{const e=effN(k,r.n),cur=map.get(e);if(!cur||(r.n===e&&cur.n!==e))map.set(e,r);});return [...map.values()];}
+  const lkd=()=>(typeof wbLockedRumus==='function'?wbLockedRumus():new Set());
+  const selVks=()=>{const L=lkd();return Object.keys(VARS).filter(k=>cfg.pos.includes(k)&&!L.has(k));};
+  const buildJobs=ms=>{const jobs=[];ms.forEach(m=>selVks().forEach(k=>planFor(k).forEach(r=>jobs.push({m,k,r}))));return jobs;};
+
+  const markets=()=>[...new Set((typeof DATA!=='undefined'?DATA:[]).map(d=>d.market))];
+  const autoCount=()=>{try{return shbGet().filter(x=>x.auto).length;}catch(e){return 0;}};
+  const status=txt=>{G('abSt').textContent=txt?'— '+txt:'';};
+  const refreshStatus=()=>{const n=autoCount();status((cfg.auto?'otomatis aktif':'otomatis mati')+(n?' · '+n+' trek di bank':''));};
+  function refreshCnt(){
+    const ms=cfg.mkts.filter(m=>markets().includes(m)),nv=selVks().length,nj=buildJobs(ms.length?ms:['x']).length;
+    G('abVSum').textContent=`Pilih rumus yang diisi — ${nv} dipilih`;
+    G('abCnt').textContent=nv?`${nv} rumus × ${ms.length||'0'} pasaran = ${ms.length?nj:0} pencarian (makin banyak, makin lama)`:'Belum ada rumus dicentang.';
+  }
+
+  function renderChips(){
+    const ms=markets();   // JANGAN buang pilihan tersimpan di sini: saat halaman baru dibuka DATA belum dimuat → daftar pasaran kosong → pilihan (mis. Kamboja) ikut terhapus
+    const nOn=cfg.mkts.filter(m=>ms.includes(m)).length;
+    G('abChips').innerHTML=ms.map(m=>`<button class="mc${cfg.mkts.includes(m)?' on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join('');
+    G('abMSum').textContent=`Pilih pasaran — ${ms.length?nOn:cfg.mkts.length} dari ${ms.length||'?'} dipilih`;refreshCnt();
+  }
+  function renderVars(){
+    const L=lkd(),ks=Object.keys(VARS).filter(k=>!L.has(k)),cb=(k,t)=>`<label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--fg);margin:0"><input type="checkbox" data-v="${k}" ${cfg.pos.includes(k)?'checked':''} style="width:20px;height:20px"> ${esc(t)}</label>`;
+    const row=(t,inner)=>`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;width:100%;margin:2px 0"><b style="min-width:92px;font-size:12.5px">${t}</b>${inner}</div>`;
+    G('abVars').innerHTML=MV_GROUPS.map(g=>[g[0],g[1].filter(k=>VARS[k]&&!L.has(k))]).filter(g=>g[1].length).map(g=>row(g[0],g[1].map(k=>cb(k,MV_SHORT[k])).join(''))).join('')
+      +(ks.filter(k=>!MV_GROUPED.has(k)).length?row('Sendiri',ks.filter(k=>!MV_GROUPED.has(k)).map(k=>cb(k,VARS[k].name)).join('')):'');
+    refreshCnt();
+  }
+  function renderPlan(){
+    const hd='display:grid;grid-template-columns:1fr 84px 84px;gap:6px;align-items:center;margin:3px 0';
+    G('abPlan').innerHTML=`<div style="${hd};font-size:12px;color:var(--mut)"><span>Digit basis</span><span>Trek</span><span>Put</span></div>`
+      +cfg.rows.map(r=>`<div style="${hd}"><label style="display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--fg);margin:0"><input type="checkbox" data-on="${r.n}" ${r.on?'checked':''} style="width:20px;height:20px"> ${r.n} digit</label><input type="number" inputmode="numeric" min="1" max="999" data-t="${r.n}" value="${r.trek}"><input type="number" inputmode="numeric" min="3" max="300" data-u="${r.n}" value="${r.put}"></div>`).join('');
+  }
+  window.wbAbRefresh=()=>{try{renderVars();}catch(e){}};
+  function renderAll(){
+    G('abDay').innerHTML=RH_DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+    G('abDay').value=cfg.day;G('abP').value=cfg.P;G('abAuto').checked=!!cfg.auto;G('abRep').checked=!!cfg.rep;
+    renderChips();renderVars();renderPlan();refreshStatus();
+  }
+
+  G('abChips').onclick=e=>{const b=e.target.closest&&e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,i=cfg.mkts.indexOf(m);if(i<0)cfg.mkts.push(m);else cfg.mkts.splice(i,1);save();renderChips();};
+  G('abMAll').onclick=()=>{cfg.mkts=markets();save();renderChips();};
+  G('abMNone').onclick=()=>{cfg.mkts=[];save();renderChips();};
+  G('abVars').onchange=e=>{const c=e.target;if(!c.dataset||!c.dataset.v)return;const k=c.dataset.v;cfg.pos=cfg.pos.filter(x=>x!==k);if(c.checked)cfg.pos.push(k);save();refreshCnt();};
+  G('abVAll').onclick=()=>{const L=lkd();cfg.pos=Object.keys(VARS).filter(k=>!L.has(k));save();renderVars();};
+  G('abVAi').onclick=()=>{const L=lkd();cfg.pos=AI3.filter(k=>VARS[k]&&!L.has(k));save();renderVars();};
+  G('abVNone').onclick=()=>{cfg.pos=[];save();renderVars();};
+  G('abPlan').addEventListener('change',e=>{const c=e.target,d=c.dataset;if(!d)return;
+    if(d.on){const r=cfg.rows.find(x=>x.n===+d.on);if(r)r.on=c.checked;}
+    else if(d.t){const r=cfg.rows.find(x=>x.n===+d.t);if(r){r.trek=clamp(c.value,1,999,20);c.value=r.trek;}}
+    else if(d.u){const r=cfg.rows.find(x=>x.n===+d.u);if(r){r.put=clamp(c.value,3,300,10);c.value=r.put;}}
+    save();refreshCnt();});
+  G('abDay').onchange=()=>{cfg.day=G('abDay').value;save();};
+  G('abP').onchange=()=>{cfg.P=G('abP').value;save();};
+  G('abAuto').onchange=()=>{cfg.auto=G('abAuto').checked;save();refreshStatus();};
+  G('abRep').onchange=()=>{cfg.rep=G('abRep').checked;save();};
+
+  // tanda data: bila pasaran + rumus + rencana + result terbaru sama dengan run sebelumnya, auto-run dilewati
+  function sig(){
+    const last=cfg.mkts.map(m=>{const d=DATA.find(x=>x.market===m);return m+':'+(d?d.date+'/'+d.num:'-');});
+    return JSON.stringify([cfg.mkts,selVks(),cfg.day,cfg.P,cfg.rows.filter(r=>r.on).map(r=>[r.n,r.trek,r.put]),last]);
+  }
+
+  // layar dijaga tetap menyala selama scan jalan (supaya HP tidak menidurkan halaman di tengah scan)
+  let _wl=null;
+  async function wbWake(on){try{if(on){if(navigator.wakeLock&&!_wl){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});}}else if(_wl){const w=_wl;_wl=null;await w.release();}}catch(e){}}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&busy)wbWake(true);});
+  async function run(fromAuto){
+    const prog=G('abProg'),log=G('abLog'),btn=G('abGo');
+    if(window.WBS_isLoaded&&!WBS_isLoaded()){try{await window.WBS_ready;}catch(e){}}   // jangan mulai sebelum Bank selesai dimuat dari IndexedDB
+    if(busy){rhFinding=false;return;}                                  // ketuk lagi = batal
+    if(typeof DATA==='undefined'||!DATA.length){prog.textContent='Data belum termuat.';return;}
+    const ms=cfg.mkts.filter(m=>markets().includes(m)),jobs=buildJobs(ms);
+    if(!ms.length||!jobs.length){if(!fromAuto)prog.textContent='Pilih minimal 1 pasaran, 1 rumus, dan 1 baris rencana.';return;}
+    if(fromAuto&&localStorage.getItem(SIGKEY)===sig()&&autoCount()){refreshStatus();return;}
+    if(MULTI_RUN||rhFinding){prog.textContent='Ada scan lain yang sedang jalan — selesaikan atau batalkan dulu.';return;}
+    busy=true;MULTI_RUN=true;rhFinding=true;wbWake(true);
+    btn.textContent='⏹ Stop scan otomatis';btn.style.background='#c0392b';btn.style.borderColor='#c0392b';btn.style.color='#fff';
+    // mistik di formulir dikosongkan sementara supaya pencarian bebas (bukan terkunci rumus yang terakhir dibuka)
+    const mid=['rhM1','rhM2','rhM4'],keep=mid.map(id=>G(id)?G(id).value:'');mid.forEach(id=>{if(G(id))G(id).value='';});
+    const lines=[];let i=0,added=0,failed=0,cancelled=false;log.innerHTML='';
+    try{
+      for(const {m,k,r} of jobs){
+        if(!rhFinding){cancelled=true;break;}
+        i++;
+        ML_OVR={L:r.put,P:cfg.P,day:cfg.day,max:r.n,stop:r.trek};
+        const tag=`${m} · ${VARS[k].name} · ${effN(k,r.n)} digit · ${r.put} put`;
+        const res=await rhSearch(m,k,p=>{prog.innerHTML=`🤖 ${i}/${jobs.length} · <b>${esc(tag)}</b> · ${p.pct}% · ${p.count}/${p.max||r.trek} trek · sisa ±${rhEtaTxt(p.eta)} — ketuk tombol untuk batal`;});
+        if(res.err){lines.push(`⚠️ ${esc(tag)}: ${esc(res.err)}`);if(res.cancelled)cancelled=true;continue;}
+        const take=(res.top||[]).slice(0,r.trek);
+        let a=shbGet();
+        if(cfg.rep&&!res.cancelled)a=a.filter(x=>!(x.auto&&x.mkt===m&&x.vk===k&&bbC(VARS[k],x.base||[]).length===bbC(VARS[k],(take[0]||{base:[]}).base).length));
+        const idx=new Map(a.map((x,i)=>[shKey(x),i]));let n=0;
+        take.forEach(f=>{const it=shbMake(m,cfg.day,k,f.sp,f.base,res.L,res.P);it.auto=1;n+=shbPut(a,idx,it);});
+        if(simpan(a)===false){failed++;lines.push(`❌ ${esc(tag)}: ${take.length} trek TIDAK tersimpan — penyimpanan browser penuh`);if(res.cancelled){cancelled=true;break;}continue;}
+        added+=n;
+        {const tgt=r.trek;
+         lines.push(`${take.length>=tgt?'✅':'🟡'} ${esc(tag)}: ${take.length}/${tgt} trek${take.length<tgt?' (hanya segini yang ketemu)':''}`);}
+        if(res.cancelled){cancelled=true;break;}
+      }
+    }finally{
+      ML_OVR=null;MULTI_RUN=false;rhFinding=false;busy=false;wbWake(false);
+      mid.forEach((id,j)=>{if(G(id))G(id).value=keep[j];});
+      btn.textContent='▶ Jalankan sekarang';btn.style.background='';btn.style.borderColor='';btn.style.color='';
+      try{shbRender();}catch(e){}
+    }
+    if(window.WBS_idle){const ok=await WBS_idle();if(ok===false){failed++;lines.push('❌ penyimpanan browser penuh: Bank terakhir TIDAK tersimpan');}}
+  if(!cancelled&&!failed){try{localStorage.setItem(SIGKEY,sig());}catch(e){}}
+    prog.textContent=cancelled?'Scan otomatis dihentikan — hasil yang sudah selesai tetap masuk Bank.':`Selesai: ${jobs.length} pencarian, ${added} trek baru masuk Bank Harian.${failed?' ⚠️ '+failed+' pencarian GAGAL disimpan: penyimpanan browser penuh.':''}`;
+    log.innerHTML=lines.map(l=>`<div style="padding:1px 0">${l}</div>`).join('');
+    refreshStatus();
+  }
+  G('abGo').onclick=()=>run(false);
+  G('abClear').onclick=()=>{
+    const n=autoCount();if(!n){G('abProg').textContent='Tidak ada trek otomatis di Bank.';return;}
+    if(!confirm('Hapus '+n+' trek otomatis dari Bank Harian? (trek simpanan manual tidak ikut terhapus)'))return;
+    shbSet(shbGet().filter(x=>!x.auto));try{localStorage.removeItem(SIGKEY);}catch(e){}
+    try{shbRender();}catch(e){}G('abProg').textContent='Trek otomatis dihapus.';refreshStatus();
+  };
+
+  // pantau data: begitu result.json termuat / berganti -> segarkan daftar pasaran, lalu jalan otomatis bila aktif
+  let seen='';
+  renderAll();
+  setInterval(()=>{
+    if(typeof DATA==='undefined'||!DATA.length)return;
+    const s=DATA.length+'|'+DATA[0].market+'|'+DATA[0].date+'|'+DATA[0].num;
+    if(s===seen)return;seen=s;
+    try{renderChips();refreshStatus();}catch(e){}
+    if(cfg.auto)setTimeout(()=>{if(!busy)run(true);},800);
+  },400);
+
+  // cek result.json berkala dan setiap halaman dibuka / kembali aktif: kalau ada data baru, DATA diganti
+  // lalu pemantau di atas menjalankan scan otomatis sendiri (bila "Jalan otomatis" dicentang)
+  let _rk='',_rbusy=false;
+  async function pollResult(){
+    if(_rbusy||busy||MULTI_RUN||rhFinding)return;
+    _rbusy=true;
+    try{
+      const q=new URLSearchParams(location.search).get('data'),u=q||'result.json';
+      const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+      if(!r.ok)return;
+      const t=await r.text(),k=t.length+'|'+t.slice(0,400);
+      if(!_rk){_rk=k;return;}          // panggilan pertama hanya jadi pembanding
+      if(k===_rk)return;
+      applyData(JSON.parse(t),u);_rk=k;
+    }catch(e){}finally{_rbusy=false;}
+  }
+  setTimeout(pollResult,4000);
+  setInterval(pollResult,180000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollResult();});
+  window.addEventListener('pageshow',pollResult);window.addEventListener('online',pollResult);window.addEventListener('focus',pollResult);
 })();
 </script>
 </body>
