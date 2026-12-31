@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="wb-member-bank.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rumus Harian + Rekap</title>
@@ -60,7 +59,6 @@ h1{color:var(--ac);text-shadow:0 1px 6px rgba(0,0,0,.5)}
 h2{color:#fff}
 /* ===== Rekap Angka (digabung) ===== */
 #rkRoot .rkr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
-#shGabBlog,#shBiasaBlog,#shAdmSend,#admSend{display:none!important}
 #rkRoot .rkr>b{flex:0 0 62px}
 #rkRoot input,#rkRoot select{flex:1 1 110px;min-width:0}
 #rkRoot input[type=checkbox]{flex:0 0 auto;width:20px;height:20px}
@@ -85,12 +83,6 @@ h2{color:#fff}
 #rkRoot .rsz b{font-size:18px;line-height:1;letter-spacing:2px}
 #rkRoot #msg{font-size:13px;margin:6px 0;color:#3ddc6b}
 #rkRoot .rkchk{display:flex;gap:8px;align-items:center;margin:8px 0 0;color:var(--fg);font-size:13px}
-#rkRoot .r4box{border:1px solid var(--bd);border-radius:10px;margin:8px 0;overflow:hidden}
-#rkRoot .r4box .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:rgba(0,0,0,.4);font-weight:700;color:var(--ac)}
-#rkRoot .r4box .r4row{display:flex;gap:6px;align-items:center;padding:8px 8px 0}
-#rkRoot .r4box .r4row b{flex:0 0 auto;font-size:13px}
-#rkRoot .r4box textarea{border:0;border-radius:0;border-top:1px solid var(--bd);margin-top:8px}
-#rkRoot .r4box .hint{padding:0 8px 6px}
 </style>
 </head>
 <body>
@@ -135,7 +127,7 @@ h2{color:#fff}
   <div class="row"><button id="rhPrev">« Prev</button><button id="rhNext" class="pri">Next »</button></div>
   <div id="rhStopWrap" style="display:none;margin:6px 0"><button id="rhStop" type="button" style="width:100%;padding:13px 14px;border-radius:12px;border:1px solid #c0392b;background:#c0392b;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer">⏹ Stop scan &amp; tampilkan hasil</button></div>
   <div id="rhFindOut" style="font-size:13px"></div>
-  <div id="rhOut" style="font-size:13px">Data result.json belum termuat dari situs kpps. Cek koneksi lalu ketuk muat ulang.</div>
+  <div id="rhOut" style="font-size:13px">Data result.json belum termuat. Pastikan result.json ada satu folder dengan halaman ini.</div>
   <div class="row" style="margin-top:8px"><input id="rhCode" readonly placeholder="kode rumus"><button id="rhCopy" style="flex:0 0 auto">Salin rumus</button></div>
   <div class="row" style="margin-top:8px"><button id="rhCopyRes" class="pri" style="flex:1 1 45%">Salin hasil (+ link)</button></div>
   <textarea id="rhCopyBox" readonly rows="8" style="display:none;width:100%;margin-top:6px;font-family:monospace"></textarea>
@@ -174,13 +166,8 @@ h2{color:#fff}
   <div class="cm" style="font-size:12.5px;color:#777;margin-bottom:6px">Rumus yang disimpan di sini dihitung ulang dari result terbaru. Rumus patah (zonk &gt; batas patah) tidak ikut rekap. Simpan ke bank lewat tombol 💾 Simpan; hasil salin membawa link.</div>
   <div class="row"><button id="shSave" class="pri">💾 Simpan rumus di atas</button><button id="shRefresh">↻ Hitung ulang</button><button id="shDelPatah">Hapus patah</button><button id="shDelAll">Kosongkan</button></div>
   <div class="row"><button id="shGab" class="pri">Gabung (0 dipilih)</button><button id="shPickAll">Pilih semua aktif</button></div>
-  <div id="shAdmSend" style="display:none;margin-top:8px"><div class="rkr"><b style="flex:0 0 auto">Kirim ke Blog</b><select id="shSendMk"><option value="*">Semua pasaran</option></select><select id="shSendMode"><option value="gab">🔀 Mode: Gabungan</option><option value="biasa">📄 Mode: Biasa (per rumus)</option></select></div>
-  <div class="rkrow"><button class="pri" id="shSendBtn">📤 Kirim Bank ke Blog</button></div>
-  <div class="cm" style="font-size:12px;color:#777;margin-top:4px">Hanya rumus aktif yang dikirim. Satu postingan Gabung Trek untuk tiap pasaran, hari, dan jenis rumus.</div></div>
   <textarea id="shGabBox" readonly rows="14" style="display:none;width:100%;margin-top:6px;font-family:monospace;font-size:13px"></textarea>
   <button id="shGabCopy" class="pri" style="display:none;width:100%;margin:6px 0">Salin gabungan</button>
-  <button id="shGabBlog" class="pri" style="display:none;width:100%;margin:6px 0">🔀 Kirim gabungan ke Blog</button>
-  <button id="shBiasaBlog" class="pri" style="display:none;width:100%;margin:6px 0">📄 Kirim biasa ke Blog (per rumus)</button>
   
   <div id="shRekap"></div>
   <div id="shList"></div>
@@ -270,20 +257,6 @@ h2{color:#fff}
   <div id="groups"></div>
 </div>
 
-<div class="card k5" id="r4Card">
-  <h2>🎯 Rekap 4D · 3D otomatis dari 2D Depan · Tengah · Belakang</h2>
-  <div class="hint">Jalankan Rekap 2D di tiap Kelompok (<b>AC = Depan</b>, <b>CK = Tengah</b>, <b>KE = Belakang</b>) — hasil semua Patah tersimpan otomatis. Lalu isi <b>Patah</b> tiap posisi di bawah (mis. <b>6</b> atau <b>1-13</b>; kosong = Angka Jadi = patah terkecil). Kolom LN terisi sendiri, 4D dan 3D tersusun otomatis.</div>
-  <div class="rkr"><b style="flex:0 0 auto">Rekap 2D masuk ke</b><select id="r4Tgt"><option value="">ikut Kelompok (AC/CK/KE)</option><option value="Depan">Depan</option><option value="Tengah">Tengah</option><option value="Belakang">Belakang</option></select></div>
-  <div id="r4Pos"></div>
-  <div class="r4box"><div class="ph"><span>AI / CT / CB 4D · <span id="r4nAI">0</span> baris</span></div><div class="hint" style="padding-top:6px">Satu baris = satu kumpulan digit (mis. 1235). Angka 4D hanya lolos jika memuat salah satu digit di tiap baris. AI, CT, dan CB diperlakukan sama.</div><textarea id="r4ai" rows="2" data-r4x="1" placeholder="AI/CT/CB 4D — satu baris satu kumpulan digit"></textarea></div>
-  <div class="r4box"><div class="ph"><span>4D OFF (mati total) · <span id="r4nOF">0</span> angka</span></div><div class="hint" style="padding-top:6px">Angka 4D di sini dibuang total dari hasil.</div><textarea id="r4off" rows="2" data-r4x="1" placeholder="4D OFF — pisah * , # . atau spasi"></textarea></div>
-  <div id="r4Info" class="hint" style="margin:6px 0"></div>
-  <div class="r4box"><div class="ph"><span>Hasil 4D (ab∈Depan · bc∈Tengah · cd∈Belakang) · <span id="r4nO">0</span> angka</span></div><textarea id="r4out" rows="3" readonly placeholder="Hasil 4D tampil di sini"></textarea></div>
-  <div class="rkrow"><button class="pri" id="r4Copy">Salin 4D</button><button id="r4Use">Pakai di tab 4D</button></div>
-  <div class="r4box"><div class="ph"><span>Hasil 3D (bc∈Tengah · cd∈Belakang) · <span id="r4n3">0</span> angka</span></div><textarea id="r4out3" rows="3" readonly placeholder="Hasil 3D tampil di sini"></textarea></div>
-  <div class="rkrow"><button class="pri" id="r4Copy3">Salin 3D</button><button id="r4Use3">Pakai di tab 3D</button><button class="red" id="r4Reset">Kosongkan semua</button></div>
-</div>
-
 <div class="card k4" id="gridCard">
   <h2>LN dasar (ketuk untuk buang / pakai)</h2>
   <div class="hint" id="gridHint">Warna emas makin terang = makin banyak baris yang kena. Setelah Rekap, ketuk angka untuk mengubah LN dasar.</div>
@@ -297,6 +270,7 @@ h2{color:#fff}
 <b>Jumlah</b> = jumlah digit dikecilkan jadi 1 digit · <b>Selisih</b> = selisih dua digit belakang, biasa |a−b| 0–9 · <b>Jarak</b> = rentang angka yang dibuang (dari–sampai) · <b>Homo</b> = digit sama ganjil/genap, <b>Silang</b> = beda · <b>Tengah</b> = digit 2–7, <b>Tepi</b> = 0,1,8,9 · <b>Kembang</b> = digit naik, <b>Kempis</b> = turun · <b>Jbesar/Jkecil</b> = jumlah 5–9 / 0–4.<br>
 <b>JL</b> = jarak lemah: angka jadi di antara dari–sampai (mis. 20–40) dibuang total, per kelompok <b>KE</b> belakang / <b>CK</b> tengah / <b>AC</b> depan. <b>Rekap final</b> = semua trek Bank Harian + Scen Shio satu pasaran disatukan; skor "5/8×" = kena 5 dari 8 trek.</div></details>
 
+<div class="rkr" style="justify-content:flex-end"><input id="gate" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="kode" style="flex:0 0 120px;opacity:.5"></div>
 </div>
 
 <script>
@@ -351,8 +325,7 @@ function normalize(j){
   return out;
 }
 
-// Sumber otomatis: ?data=... bila ada; kalau tidak, result.json dari situs kpps (utama), lalu result.json satu folder sebagai cadangan.
-const SITE = 'https://kpps33040420090144-creator.github.io/WB-PREDICTION-/result.json';
+// Sumber otomatis: ?data=... bila ada; kalau tidak, result.json satu folder (situs masing-masing).
 async function fetchJson(url){
   const r = await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now());
   if(!r.ok) throw new Error('HTTP '+r.status+' ('+url+')');
@@ -377,7 +350,7 @@ function applyData(j,label){
 }
 async function load(){
   const q = new URLSearchParams(location.search).get('data');
-  const srcs = q ? [q] : [SITE, 'result.json'];
+  const srcs = q ? [q] : ['result.json'];
   $('status').className=''; $('status').textContent='Memuat…';
   let errs = [];
   for(const u of srcs){
@@ -429,6 +402,11 @@ const VARS={
  ai2db:{name:'ai 2d belakang',lab:'ke',mod:10,cap:5,mark:d=>[[d[2],'r'],[d[3],'g']]},
  ai2dt:{name:'ai 2d tengah',lab:'ck',mod:10,cap:5,mark:d=>[[d[1],'y'],[d[2],'r']]},
  ai2dd:{name:'ai 2d depan',lab:'ac',mod:10,cap:5,mark:d=>[[d[0],'b'],[d[1],'y']]},
+ bbfsac:{name:'bbfs 2d depan',lab:'bfac',mod:10,cap:6,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y']]},
+ bbfsck:{name:'bbfs 2d tengah',lab:'bfck',mod:10,cap:6,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r']]},
+ bbfske:{name:'bbfs 2d belakang',lab:'bfke',mod:10,cap:6,off:1,bbfs:1,mark:d=>[[d[2],'r'],[d[3],'g']]},
+ bbfs3d:{name:'bbfs 3d',lab:'bf3',mod:10,cap:7,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r'],[d[3],'g']]},
+ bbfs4d:{name:'bbfs 4d',lab:'bf4',mod:10,cap:7,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y'],[d[2],'r'],[d[3],'g']]},
  sh:{name:'shio',lab:'ske',mod:12,cap:7,mark:d=>[[shio(D2(d,2,3)),'g']]},
  sht:{name:'shio tengah',lab:'sck',mod:12,cap:7,mark:d=>[[shio(D2(d,1,2)),'g']]},
  shd:{name:'shio depan',lab:'sac',mod:12,cap:7,mark:d=>[[shio(D2(d,0,1)),'g']]},
@@ -498,10 +476,12 @@ const VARS={
  offsht:{name:'off shio tengah',lab:'osck',mod:12,cap:4,off:1,mark:d=>[[shio(D2(d,1,2)),'g']]},
  offsh:{name:'off shio belakang',lab:'oske',mod:12,cap:4,off:1,mark:d=>[[shio(D2(d,2,3)),'g']]},
 };
+const bbC=(V,S)=>V&&V.bbfs?[0,1,2,3,4,5,6,7,8,9].filter(x=>!S.includes(x)):S;
 const rhHit=(row,S,V)=>{const h=row.marks.some(([x])=>S.includes(x));return V&&V.off?!h:h;};   // trek off: sukses bila TIDAK kena
-const FW=V=>V.rng?'patah':(V.off?'kena':'zonk');
+const FW=V=>V.rng||V.bbfs?'patah':(V.off?'kena':'zonk');
 const rhMissVals=(row,S)=>[...new Set((row.marks||[]).map(m=>m[0]).filter(x=>S.includes(x)))];
 const rhMissTxt=(row,S,V)=>{if(!V)return '';
+  if(V.bbfs){const v=rhMissVals(row,S);return v.length?' di luar BBFS '+v.join(','):'';}
   if(V.off){const v=rhMissVals(row,S);return v.length?' masuk '+(/selisih/.test(V.name)?'selisih ':'')+v.join(','):'';}
   if(/selisih/.test(V.name)){const v=[...new Set((row.marks||[]).map(m=>m[0]))];return v.length?' keluar selisih '+v.join(','):'';}   // trek selisih ON zonk: tulis selisih yang sebenarnya keluar
   return '';};   // trek off patah: tulis angka yang masuk
@@ -533,6 +513,7 @@ function* combos(m,n,start=0,cur=[]){
 }
 function autoBase(rows,vk,P,maxd){
   const mod=VARS[vk].mod;if(VARS[vk].rng)maxd=8;if(VARS[vk].fixN)maxd=VARS[vk].fixN;if(VARS[vk].n1)maxd=1;   // jarak lemah: selalu basis tetap 8, tidak ikut 'Maks digit'
+  if(VARS[vk].bbfs){for(let n=mod-1;n>=Math.max(1,mod-maxd);n--)for(const b of combos(mod,n))if(evalBase(rows,b,mod,VARS[vk])<=P)return b;return null;}
   if(VARS[vk].off){for(let n=Math.min(maxd,mod);n>=1;n--)for(const b of combos(mod,n))if(evalBase(rows,b,mod,VARS[vk])<=P)return b;return null;}   // trek off: himpunan off terbesar
   for(let n=1;n<=Math.min(maxd,mod);n++)
     for(const b of (VARS[vk].rng?arcs(mod,n):combos(mod,n)))
@@ -545,7 +526,7 @@ const baseCode=b=>b.map(x=>LET[x]).join('');
 // ===== Rumus Harian: antarmuka =====
 const RH_DAYS=['Harian','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const RH_DOW=[null,1,2,3,4,5,6,0];               // indeks hari -> getUTCDay
-const RH_VCODE={cb:'cb',ai3d:'ai3d',ai2db:'ai',ai2dt:'ait',ai2dd:'aid',sh:'s',sht:'st',shd:'sd',jl:'jl',jlt:'jlt',jld:'jld',as:'a',cop:'c',kep:'k',eko:'e',j2d:'j',jt:'jt',jd:'jd',sel2db:'sl',sel2dt:'slt',sel2dd:'sld',jlke:'jlke',jlck:'jlck',jlac:'jlac',offas:'oas',offcop:'ocp',offkep:'okp',offeko:'oek',offsl2db:'osl',offsl2dt:'oslt',offsl2dd:'osld',bkas:'bka',bkcop:'bkc',bkkep:'bkk',bkeko:'bke',gjas:'gas',gjcop:'gcp',gjkep:'gkp',gjeko:'gek',offai2db:'oai',offai2dt:'oait',offai2dd:'oaid',offj2db:'oj',offj2dt:'ojt',offj2dd:'ojd',offjl:'ojl',offjlt:'ojlt',offjld:'ojld',offsh:'os',offsht:'ost',offshd:'osd',off3d:'o3d',off4d:'o4d',j3d:'j3',j4d:'j4',offj3d:'oj3',offj4d:'oj4',jbkac:'jbac',jbkck:'jbck',jbke:'jbke',jbk3d:'jb3',jbk4d:'jb4',bk2dd:'bbac',bk2dt:'bbck',bk2db:'bbke',gj2dd:'ggac',gj2dt:'ggck',gj2db:'ggke'};
+const RH_VCODE={bbfsac:'bfac',bbfsck:'bfck',bbfske:'bfke',bbfs3d:'bf3',bbfs4d:'bf4',cb:'cb',ai3d:'ai3d',ai2db:'ai',ai2dt:'ait',ai2dd:'aid',sh:'s',sht:'st',shd:'sd',jl:'jl',jlt:'jlt',jld:'jld',as:'a',cop:'c',kep:'k',eko:'e',j2d:'j',jt:'jt',jd:'jd',sel2db:'sl',sel2dt:'slt',sel2dd:'sld',jlke:'jlke',jlck:'jlck',jlac:'jlac',offas:'oas',offcop:'ocp',offkep:'okp',offeko:'oek',offsl2db:'osl',offsl2dt:'oslt',offsl2dd:'osld',bkas:'bka',bkcop:'bkc',bkkep:'bkk',bkeko:'bke',gjas:'gas',gjcop:'gcp',gjkep:'gkp',gjeko:'gek',offai2db:'oai',offai2dt:'oait',offai2dd:'oaid',offj2db:'oj',offj2dt:'ojt',offj2dd:'ojd',offjl:'ojl',offjlt:'ojlt',offjld:'ojld',offsh:'os',offsht:'ost',offshd:'osd',off3d:'o3d',off4d:'o4d',j3d:'j3',j4d:'j4',offj3d:'oj3',offj4d:'oj4',jbkac:'jbac',jbkck:'jbck',jbke:'jbke',jbk3d:'jb3',jbk4d:'jb4',bk2dd:'bbac',bk2dt:'bbck',bk2db:'bbke',gj2dd:'ggac',gj2dt:'ggck',gj2db:'ggke'};
 const RH_OPT=(arr,first)=>(first!==undefined?`<option value="">${first}</option>`:'')+arr.map(x=>`<option>${x}</option>`).join('');
 function rhInit(){
   $('rhVar').innerHTML=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
@@ -645,7 +626,7 @@ function rhParseBase(txt,mod){
 }
 // hitung; kembalikan {ok:true,...} atau {ok:false,msg}
 function rhCompute(){
-  if(!DATA.length)return {ok:false,msg:'Data result.json belum termuat dari situs kpps. Cek koneksi lalu ketuk muat ulang.'};
+  if(!DATA.length)return {ok:false,msg:'Data result.json belum termuat. Pastikan result.json ada satu folder dengan halaman ini.'};
   const spec=rhSpec(); if(!spec)return {ok:false,msg:'Pilih kunci dulu (mis. A2).'};
   const vk=$('rhVar').value,V=VARS[vk];
   const L=Math.max(3,Math.min(110,parseInt($('rhL').value)||10)),P=+$('rhP').value,maxd=Math.max(1,parseInt($('rhMax').value)||V.cap);
@@ -677,7 +658,7 @@ function rhShow(r){
     const S=setOf(base,row.v,mod),cm={};
     if(!row.last)row.marks.forEach(([x,c])=>{cm[x]=c;});
     const isMiss=!row.last&&!rhHit(row,S,V);
-    const els=V.rng?(isMiss?`<span class="r">${RO(V,S,fmt,', ')}</span>`:RO(V,S,fmt,', ')):S.map(x=>{const t=fmt(x);return cm[x]?`<span class="h${cm[x]}">${t}</span>`:t;}).join((mod!==10||V.rng)?', ':'');
+    const els=V.rng?(isMiss?`<span class="r">${RO(V,S,fmt,', ')}</span>`:RO(V,S,fmt,', ')):bbC(V,S).map(x=>{const t=fmt(x);return cm[x]?`<span class="h${cm[x]}">${t}</span>`:t;}).join((mod!==10||V.rng)?', ':'');
     const tag=row.last?'??':(rhHit(row,S,V)?V.lab:`${V.lab} <span class="r">${FW(V)}${rhMissTxt(row,S,V)}</span>`);
     return `${row.res} : ${els} ${tag}`;
   });
@@ -693,7 +674,7 @@ function rhShow(r){
 let rhLast=null;
 const RH_LINK='https://angkahoky187-crypto.github.io/MASTER';
 // ---- format teks yang dibaca blog: baris "⭐ WONGBAGUS PREDICTION", "Code :", "Rumus :", dan "N putaran" ----
-const WBR_MAP={sh:'Shio KE',sht:'Shio CK',shd:'Shio AC',jl:'Jalur KE',jlt:'Jalur CK',jld:'Jalur AC',ai2db:'AI Belakang',ai2dt:'AI Tengah',ai2dd:'AI Depan',as:'Pos AS',cop:'Pos CP',kep:'Pos KP',eko:'Pos EK',offas:'Off AS',offcop:'Off CP',offkep:'Off KP',offeko:'Off EK',offsl2db:'Off Selisih KE',offsl2dt:'Off Selisih CK',offsl2dd:'Off Selisih AC',bkas:'Besar Kecil AS',bkcop:'Besar Kecil CP',bkkep:'Besar Kecil KP',bkeko:'Besar Kecil EK',sel2db:'Selisih KE',sel2dt:'Selisih CK',sel2dd:'Selisih AC',jlke:'Jarak Lemah KE',jlck:'Jarak Lemah CK',jlac:'Jarak Lemah AC',j2d:'Jumlah KE',jt:'Jumlah CK',jd:'Jumlah AC',cb:'Colok Bebas',ai3d:'AI 3D',gjas:'Ganjil Genap AS',gjcop:'Ganjil Genap CP',gjkep:'Ganjil Genap KP',gjeko:'Ganjil Genap EK',offai2db:'Off Ai KE',offai2dt:'Off Ai CK',offai2dd:'Off Ai AC',offj2db:'Off Jumlah KE',offj2dt:'Off Jumlah CK',offj2dd:'Off Jumlah AC',offjl:'Off Jalur KE',offjlt:'Off Jalur CK',offjld:'Off Jalur AC',offsh:'Off Shio KE',offsht:'Off Shio CK',offshd:'Off Shio AC',off3d:'Off 3D',off4d:'Off 4D',j3d:'Jumlah 3D',j4d:'Jumlah 4D',offj3d:'Off Jumlah 3D',offj4d:'Off Jumlah 4D',jbkac:'Jumlah B/K AC',jbkck:'Jumlah B/K CK',jbke:'Jumlah B/K KE',jbk3d:'Jumlah B/K 3D',jbk4d:'Jumlah B/K 4D',bk2dd:'Besar Kecil AC',bk2dt:'Besar Kecil CK',bk2db:'Besar Kecil KE',gj2dd:'Ganjil Genap AC',gj2dt:'Ganjil Genap CK',gj2db:'Ganjil Genap KE'};
+const WBR_MAP={bbfsac:'BBFS Depan',bbfsck:'BBFS Tengah',bbfske:'BBFS Belakang',bbfs3d:'BBFS 3D',bbfs4d:'BBFS 4D',sh:'Shio KE',sht:'Shio CK',shd:'Shio AC',jl:'Jalur KE',jlt:'Jalur CK',jld:'Jalur AC',ai2db:'AI Belakang',ai2dt:'AI Tengah',ai2dd:'AI Depan',as:'Pos AS',cop:'Pos CP',kep:'Pos KP',eko:'Pos EK',offas:'Off AS',offcop:'Off CP',offkep:'Off KP',offeko:'Off EK',offsl2db:'Off Selisih KE',offsl2dt:'Off Selisih CK',offsl2dd:'Off Selisih AC',bkas:'Besar Kecil AS',bkcop:'Besar Kecil CP',bkkep:'Besar Kecil KP',bkeko:'Besar Kecil EK',sel2db:'Selisih KE',sel2dt:'Selisih CK',sel2dd:'Selisih AC',jlke:'Jarak Lemah KE',jlck:'Jarak Lemah CK',jlac:'Jarak Lemah AC',j2d:'Jumlah KE',jt:'Jumlah CK',jd:'Jumlah AC',cb:'Colok Bebas',ai3d:'AI 3D',gjas:'Ganjil Genap AS',gjcop:'Ganjil Genap CP',gjkep:'Ganjil Genap KP',gjeko:'Ganjil Genap EK',offai2db:'Off Ai KE',offai2dt:'Off Ai CK',offai2dd:'Off Ai AC',offj2db:'Off Jumlah KE',offj2dt:'Off Jumlah CK',offj2dd:'Off Jumlah AC',offjl:'Off Jalur KE',offjlt:'Off Jalur CK',offjld:'Off Jalur AC',offsh:'Off Shio KE',offsht:'Off Shio CK',offshd:'Off Shio AC',off3d:'Off 3D',off4d:'Off 4D',j3d:'Jumlah 3D',j4d:'Jumlah 4D',offj3d:'Off Jumlah 3D',offj4d:'Off Jumlah 4D',jbkac:'Jumlah B/K AC',jbkck:'Jumlah B/K CK',jbke:'Jumlah B/K KE',jbk3d:'Jumlah B/K 3D',jbk4d:'Jumlah B/K 4D',bk2dd:'Besar Kecil AC',bk2dt:'Besar Kecil CK',bk2db:'Besar Kecil KE',gj2dd:'Ganjil Genap AC',gj2dt:'Ganjil Genap CK',gj2db:'Ganjil Genap KE'};
 const wbrFlag=m=>{const w=String(m||'').trim().split(/\s+/)[0].toLowerCase();return RH_FLAG[w]?RH_FLAG[w]+' ':'';};
 function rhResultText(){
   const r=rhLast; if(!r)return '';
@@ -709,7 +690,7 @@ function rhResultText(){
     const S=setOf(base,row.v,mod);
     if(row.last){out.push(`${row.res} : ${RO(V,S,fmt,sep)}   ??`);return;}
     const h=rhHit(row,S,V);hits.push(h);
-    out.push(`${row.res} : ${RO(V,S,fmt,sep)}${h?'':'   ✗'+rhMissTxt(row,S,V)}`);   // rumus rentang: label cukup di belakang (baris ringkasan)
+    out.push(`${row.res} : ${RO(V,S,fmt,sep)}${h?'':'   ✗'+rhMissTxt(row,S,V)}`);   // baris kena: tanpa label di belakang (kopipasta bersih)
   });
   let streak=0;for(let i=hits.length-1;i>=0&&hits[i];i--)streak++;
   const patah=hits.filter(h=>!h).length;
@@ -732,7 +713,7 @@ async function rhCopyResult(){
 }
 const rhSort0First=a=>a.slice().sort((x,y)=>x-y);
 const rhSort0Last=a=>a.slice().sort((x,y)=>(x||10)-(y||10));
-const RH_PRED=new Set(['cb','ai3d','ai2db','ai2dt','ai2dd','sh','sht','shd','jl','jlt','jld']);
+const RH_PRED=new Set(['bbfsac','bbfsck','bbfske','bbfs3d','bbfs4d','cb','ai3d','ai2db','ai2dt','ai2dd','sh','sht','shd','jl','jlt','jld']);
 let rhNoHide=false,rhLastN=0,rhHid={},rhHidRows=new Set();   // kolom yang dihapus: {indeks: apakah tadinya termasuk basis}
 function rhGrid(r){
   const {vk,V,rows,base}=r,mod=V.mod,sel=new Set(base),n=rows.length;rhLastN=n;
@@ -753,7 +734,8 @@ function rhGrid(r){
   const lastV=rows[rows.length-1].v;
   const predSel=base.map(b=>mapEl(b,lastV,mod)),predOff=cols.filter(b=>!sel.has(b)).map(b=>mapEl(b,lastV,mod));
   let cap;
-  if(RH_PRED.has(vk))cap=`${V.lab.toUpperCase()} : ${rhSort0First(predSel).join('.')||'-'}`;
+  if(V.bbfs)cap=`${V.lab.toUpperCase()} : ${predOff.join('')||'-'}`;
+  else if(RH_PRED.has(vk))cap=`${V.lab.toUpperCase()} : ${rhSort0First(predSel).join('.')||'-'}`;
   else cap=`Lemah ${V.lab.toUpperCase()} ${RJ(V,(predOff.length?rhSort0Last(predOff):[]),fmt,', ')||'-'}`;
   const gone=[...rhHidRows].sort((x,y)=>x-y).map(i=>`<span class="chip" data-resrow="${i}">${n-i}</span>`).join('');
   return `<div class="gw"><table class="gt">${head}${body}${blank}${foot}</table></div>`+(gone?`<div style="margin:4px 0"><span style="color:var(--mut)">Nomor dihapus (ketuk untuk kembalikan):</span> ${gone}</div>`:'')+`<div>${cap}</div>`;
@@ -771,6 +753,7 @@ function rhFastBase(rows,vk,P,maxd){
   const mod=VARS[vk].mod,T=rows.filter(r=>!r.last),masks=Array(mod).fill(0n);
   T.forEach((r,i)=>{const tg=new Set(r.marks.map(m=>m[0]));for(let b=0;b<mod;b++)if(tg.has(mapEl(b,r.v,mod)))masks[b]|=1n<<BigInt(i);});
   const all=(1n<<BigInt(T.length))-1n,pc=x=>{let c=0;while(x){x&=x-1n;c++;}return c;};
+  if(VARS[vk].bbfs){for(let n=mod-1;n>=Math.max(1,mod-maxd);n--)for(const b of combos(mod,n)){let m=0n;for(const x of b)m|=masks[x];if(pc(m)<=P)return b;}return null;}
   if(VARS[vk].off){for(let n=Math.min(maxd,mod);n>=1;n--)for(const b of combos(mod,n)){let m=0n;for(const x of b)m|=masks[x];if(pc(m)<=P)return b;}return null;}
   for(let n=1;n<=Math.min(maxd,mod);n++)for(const b of (VARS[vk].rng?arcs(mod,n):combos(mod,n))){
     let m=0n;for(const x of b)m|=masks[x];
@@ -787,7 +770,8 @@ const rhStopN=()=>{if(ML_OVR)return ML_OVR.stop;const e=document.getElementById(
 async function rhSearch(mkt,vk,onProg){
   const V=VARS[vk],mod=V.mod;
   const L=Math.max(3,Math.min(110,parseInt(ML_OVR?ML_OVR.L:$('rhL').value)||10)),P=+(ML_OVR?ML_OVR.P:$('rhP').value);
-  const N=V.rng?8:(V.fixN||(V.n1?1:0)||Math.max(1,Math.min(mod,parseInt(ML_OVR?ML_OVR.max:$('rhMax').value)||V.cap)));   // Maks digit basis berlaku untuk SEMUA rumus (juga di scan multi)
+  const N=V.rng?8:(V.fixN||(V.n1?1:0)||Math.max(1,Math.min(mod,parseInt(ML_OVR?ML_OVR.max:$('rhMax').value)||V.cap)));
+  const NB=V.bbfs?Math.max(1,mod-N):N;   // Maks digit basis berlaku untuk SEMUA rumus (juga di scan multi)
   const day=ML_OVR?ML_OVR.day:$('rhDay').value,STOP=rhStopN();
   const ch=rhChain(mkt,day),n=ch.length,base0=n-1-L;
   const E=Math.max(0,Math.min(30,base0-8));                       // baris lama (di luar jendela) untuk menguji ketahanan
@@ -806,21 +790,21 @@ async function rhSearch(mkt,vk,onProg){
     for(let v=0;v<10;v++){let m=0;for(let b=0;b<mod;b++)if(tg.has(mapEl(b,v,mod)))m|=1<<b;bm[q*10+v]=m;}
   }
   const all=new Int32Array(W);for(let r=0;r<L;r++)all[(r/30)|0]|=1<<(r%30);
-  const rm=new Int32Array(mod*W),combo=[];for(let k=1;k<=N;k++)combo[k]=[...(V.rng?arcs(mod,k):combos(mod,k))];
+  const rm=new Int32Array(mod*W),combo=[];for(let k=1;k<=NB;k++)combo[k]=[...(V.rng?arcs(mod,k):combos(mod,k))];
   const v=new Int8Array(LL+1);
-  const cnt=new Int8Array(mod),ps=new Int16Array(N+1);
-  function check(){            // basis tepat N digit (tidak ada yang lebih kecil), atau null
+  const cnt=new Int8Array(mod),ps=new Int16Array(NB+1);
+  function check(){            // basis tepat NB digit (tidak ada yang lebih kecil), atau null
     rm.fill(0);
     for(let r=0;r<L;r++){const m=bm[(E+r)*10+v[E+r]],w=(r/30)|0,bit=1<<(r%30);for(let b=0;b<mod;b++)if((m>>b)&1)rm[b*W+w]|=bit;}
     for(let b=0;b<mod;b++){let c=0;for(let w=0;w<W;w++){let x=rm[b*W+w];while(x){x&=x-1;c++;}}cnt[b]=c;}
-    if(V.off){   // trek off: basis tepat N digit dengan kena ≤ P (pilih yang paling sedikit kena)
-      const cs=combo[N];let best=null,bh=1e9;
-      for(let c=0;c<cs.length;c++){const cb=cs[c];let h=0;for(let w=0;w<W;w++){let m=0;for(let q=0;q<N;q++)m|=rm[cb[q]*W+w];while(m){m&=m-1;h++;}}if(h<=P&&h<bh){bh=h;best=cb;if(!h)break;}}
+    if(V.off){   // trek off: basis tepat NB digit dengan kena ≤ P (pilih yang paling sedikit kena)
+      const cs=combo[NB];let best=null,bh=1e9;
+      for(let c=0;c<cs.length;c++){const cb=cs[c];let h=0;for(let w=0;w<W;w++){let m=0;for(let q=0;q<NB;q++)m|=rm[cb[q]*W+w];while(m){m&=m-1;h++;}}if(h<=P&&h<bh){bh=h;best=cb;if(!h)break;}}
       return best;
     }
-    cnt.sort();let sum=0;for(let k=1;k<=N;k++){sum+=cnt[mod-k];ps[k]=sum;}   // batas atas cakupan k elemen terbaik
-    if(ps[N]<L-P)return null;                                                 // N elemen pun tak cukup
-    for(let k=1;k<=N;k++){
+    cnt.sort();let sum=0;for(let k=1;k<=NB;k++){sum+=cnt[mod-k];ps[k]=sum;}   // batas atas cakupan k elemen terbaik
+    if(ps[NB]<L-P)return null;                                                 // NB elemen pun tak cukup
+    for(let k=1;k<=NB;k++){
       if(ps[k]<L-P)continue;                                                  // k elemen pasti tak cukup
       const cs=combo[k];
       for(let c=0;c<cs.length;c++){
@@ -830,7 +814,7 @@ async function rhSearch(mkt,vk,onProg){
           let un=all[w]&~m;
           if(un){if(P===0){ok=false;break;}while(un){un&=un-1;miss++;}if(miss>P)ok=false;}
         }
-        if(ok)return k===N?cb:null;
+        if(ok)return k===NB?cb:null;
       }
     }
     return null;
@@ -900,7 +884,7 @@ function RJ(V,arr,fmt,sep){
   return r.map(([x,y])=>x+'0-'+y+'9').join(', ');
 }
 function RO(V,S,fmt,sep){      // rumus rentang: tampilkan rentang yang DIBUANG (komplemen dari yang terpilih)
-  if(!V||!V.rng)return S.map(fmt).join(sep);
+  if(!V||!V.rng)return bbC(V,S).map(fmt).join(sep);
   const off=[0,1,2,3,4,5,6,7,8,9].filter(b=>!S.includes(b));
   return off.length?RJ(V,off,fmt,sep):'-';
 }
@@ -921,7 +905,7 @@ async function rhFindTracks(){
   box.innerHTML=`<b>Trek ${V.name}, basis tepat ${N} digit, patah ${P}, ${L} baris:</b> ${count} hasil berbeda (yang dobel dibuang)`+(cancelled?' (dihentikan, belum semua dicek)':'')+(r.stopped?' · ⏹ berhenti otomatis setelah dapat '+r.stop+' trek':'')
     +(E?`<br>Urut dari yang paling sedikit zonk di ${E} baris sebelum jendela uji (kolom terakhir):`:'')
     +`<div style="margin:6px 0;max-height:260px;overflow:auto">`+(top.length?top.map((f,i)=>
-      `<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}" style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><a href="#" data-trek="${i}" style="text-decoration:none;color:var(--ac)">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${f.pred.map(fmt).join(mod!==10?',':'')}${E?` · lama ${f.old}/${E}`:''} · ×${f.n}</a></div>`).join(''):'Tidak ada.')+'</div>'
+      `<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}" style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><a href="#" data-trek="${i}" style="text-decoration:none;color:var(--ac)">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${bbC(V,f.pred).map(fmt).join(mod!==10?',':'')}${E?` · lama ${f.old}/${E}`:''} · ×${f.n}</a></div>`).join(''):'Tidak ada.')+'</div>'
     +(top.length?'<div class="row"><button id="rhGab" class="pri">Gabung (0 dipilih)</button><button id="rhGabAll">Pilih 5 teratas</button><button id="rhGabBank">💾 Simpan dicentang ke Bank</button></div><textarea id="rhGabBox" rows="14" readonly style="display:none;width:100%;font-family:monospace;font-size:13px"></textarea><button id="rhGabCopy" style="display:none;width:100%;margin:6px 0" class="pri">Salin gabungan</button>':'')
     +'<div style="color:var(--mut)">Hasil yang sama hanya ditampilkan sekali (×n = jumlah trek yang menghasilkannya). Ketuk satu baris untuk dipakai di rumus. Dicari: kunci tunggal dan pasangan dua kunci (+/−) dengan semua 24 mistik. Mistik 1, Mistik 2, atau Mistik akhir yang sudah Anda pilih di formulir dipakai tetap; yang masih "-" dicari semua. Pencarian penuh bisa makan waktu setengah menit atau lebih di HP.</div>';
   box._found=top;box._ctx={vk,L,P,mkt:r.mkt,day:r.day};
@@ -1052,50 +1036,7 @@ const shbGet=()=>{try{let a=JSON.parse(localStorage.getItem(SHB_KEY)||'[]');if(!
     const have=new Set(),out=[];a.forEach(x=>{if(!x)return;if(x.vk==='ke')x.vk='ai2db';const k=[x.mkt,x.vk,JSON.stringify(x.spec),(x.base||[]).join(','),x.day||0,x.L,x.P].join('|');if(have.has(k))return;have.add(k);out.push(x);});
     a=out;try{localStorage.setItem(SHB_KEY,JSON.stringify(a));}catch(e){}}
   return a.filter(x=>x&&VARS[x.vk]);}catch(e){return [];}};
-const shbSet=a=>{try{localStorage.setItem(SHB_KEY,JSON.stringify(a));}catch(e){}shbSync(a,true);};
-/* ===== sinkron Bank ke server supaya admin bisa lihat trek member (Bank Member → 💾 Bank Rumus) ===== */
-let shSyncTm=0;
-function shbForServer(it){
-  const V=VARS[it.vk];let e=null,rows=null;
-  const fm=S=>V.rng?RO(V,S,x=>x,','):S.map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');
-  try{e=shEval(it);const all=rhRows(chainOf(it.mkt,it.day||0),it.spec,it.vk,it.L);
-    if(all)rows=all.slice(-15).map(r=>{const S=setOf(it.base,r.v,V.mod);return {result:r.res,predStr:fm(S),hit:r.last?null:rhHit(r,S,V)};});}catch(_){}
-  return Object.assign({},it,{key:rhKeyName(it.spec,false)+'.'+RH_VCODE[it.vk],jenis:SH_NAME[it.vk]||it.vk,status:e?(e.alive?'aktif':'patah'):'pending',
-    streak:e?e.streak:undefined,curPred:e?fm(e.set):'??',trekRows:rows||undefined,savedAt:it.saved});
-}
-let shPullDone=false,shPending=null;
-function shbSync(a,force){
-  if(!shPullDone){shPending={a,force:!!(shPending&&shPending.force)||!!force};return;}   // tunggu hapusan admin dibaca dulu, supaya tidak menimpa server
-  clearTimeout(shSyncTm);
-  shSyncTm=setTimeout(()=>{try{
-    if(!window.WB_BANK||typeof WB_BANK.set!=='function')return;
-    const list=a||shbGet();
-    if(!list.length&&!force)return;          // bank lokal kosong di perangkat baru: jangan timpa data server
-    const p=WB_BANK.set(list.map(shbForServer),'rumus');
-    Promise.resolve(p).then(()=>WB_BANK.get('rumus')).then(shbConfirm).catch(()=>{});
-  }catch(e){}},2500);
-}
-/* id rumus yang terbukti ada di server; kalau admin menghapusnya di Bank Member, rumus itu ikut dihapus di sini */
-const SH_CONF_KEY='wb_rumus_server_ids_v1';
-function shbConfirm(srv){if(Array.isArray(srv)&&srv.length){try{localStorage.setItem(SH_CONF_KEY,JSON.stringify(srv.map(x=>x&&x.id).filter(Boolean)));}catch(e){}}}
-function shbPullDone(){if(shPullDone)return;shPullDone=true;if(shPending){const p=shPending;shPending=null;shbSync(p.a,p.force);}}
-function shbPullDeletes(){
-  try{
-    if(!window.WB_BANK||typeof WB_BANK.get!=='function'){shbPullDone();return;}
-    let prev=[];try{prev=JSON.parse(localStorage.getItem(SH_CONF_KEY)||'[]');}catch(e){}
-    if(!prev.length){shbPullDone();return;}
-    Promise.resolve(WB_BANK.get('rumus')).then(srv=>{
-      if(!Array.isArray(srv)||!srv.length)return;          // kosong/gagal baca: jangan hapus apa pun
-      const have=new Set(srv.map(x=>x&&x.id)),gone=new Set(prev.filter(id=>!have.has(id)));
-      shbConfirm(srv);
-      if(!gone.size)return;
-      const a=shbGet(),keep=a.filter(x=>!gone.has(x.id));
-      if(keep.length!==a.length){shbSet(keep);shbRender();}
-    }).catch(()=>{}).then(shbPullDone);
-  }catch(e){shbPullDone();}
-}
-setTimeout(shbPullDeletes,300);
-setTimeout(shbPullDone,6000);   // jaga-jaga kalau server lambat: sinkron tetap jalan
+const shbSet=a=>{try{localStorage.setItem(SHB_KEY,JSON.stringify(a));}catch(e){}};
 const shF=(x,mod,V)=>mod===2?m2(x,V):mod===12?String(x).padStart(2,'0'):String(x);
 const shEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chainOf(mkt,di){
@@ -1115,16 +1056,9 @@ function shEval(it){
   return {miss,streak,alive:miss<=it.P,set};
 }
 const shKey=it=>[it.mkt,it.vk,rhKeyName(it.spec,false),baseCode(it.base),it.day||0,it.L,it.P].join('|');
-/* batas rumus di Bank per member (diatur admin; sama seperti Scan 1-5). 0 / admin = tanpa batas */
-function wbIsAdminNow(){try{if(window.WB_IS_ADMIN===true)return true;const L=location,o=JSON.parse(localStorage.getItem('wb_logged_member__'+L.hostname+'/'+((L.pathname||'').split('/')[1]||''))||'null');return !!(o&&(o.isAdmin||o.id==='ADMIN'));}catch(e){return false;}}   // admin selalu tanpa batas bank
-function wbMemLim(k){try{const L=location,o=JSON.parse(localStorage.getItem('wb_logged_member__'+L.hostname+'/'+((L.pathname||'').split('/')[1]||''))||'null');if(!o||o.isAdmin||o.id==='ADMIN')return 0;const n=parseInt(o[k],10);return n>0?n:0;}catch(e){return 0;}}   // batas per bank dari admin (Kunci per member)
-function shbLimit(){try{const p=wbMemLim('rumusBankLimit');if(p>0)return p;if(wbIsAdminNow())return 0;const n=+WB_BANK.limit();return n>0?n:0;}catch(e){return 0;}}
-function shbRoom(){const l=shbLimit();return l>0?Math.max(0,l-shbGet().length):Infinity;}
-function shbFullMsg(){return '⚠️ Bank penuh (maks '+shbLimit()+' rumus). Hapus rumus lama dulu.';}
-let shbCutIdx=[];   // urutan (di list terakhir) yang tidak muat karena bank penuh
 function shbAdd(list){
-  const a=shbGet(),have=new Set(a.map(shKey));let n=0,room=shbRoom();shbCutIdx=[];
-  list.forEach((it,k)=>{if(have.has(shKey(it)))return;if(n>=room){shbCutIdx.push(k);return;}have.add(shKey(it));a.push(it);n++;});
+  const a=shbGet(),have=new Set(a.map(shKey));let n=0;
+  list.forEach(it=>{if(have.has(shKey(it)))return;have.add(shKey(it));a.push(it);n++;});
   shbSet(a);shbRender();return n;
 }
 function shbMake(mkt,day,vk,spec,base,L,P){return {id:Date.now()+'_'+Math.random().toString(36).slice(2,6),mkt,day:+day||0,vk,spec,base:[...base],L,P,saved:new Date().toLocaleDateString('id-ID')};}
@@ -1135,7 +1069,7 @@ function shbSummary(){
     if(!e||!e.alive)return;
     const k=it.mkt.trim().toLowerCase(),M=out.mk[k]||(out.mk[k]={name:it.mkt,pos:{}}),V=VARS[it.vk];
     const P=M.pos[it.vk]||(M.pos[it.vk]={mod:V.mod,n:0,votes:{},items:[]});
-    P.n++;e.set.forEach(x=>P.votes[x]=(P.votes[x]||0)+1);
+    P.n++;bbC(VARS[it.vk],e.set).forEach(x=>P.votes[x]=(P.votes[x]||0)+1);
     P.items.push({c:rhKeyName(it.spec,true),s:e.set,t:e.streak});
   });
   Object.values(out.mk).forEach(M=>Object.values(M.pos).forEach(P=>{
@@ -1164,7 +1098,7 @@ function shbRender(){
   try{localStorage.setItem(SHR_KEY,JSON.stringify(out));}catch(e){}
   const el=$('shList');if(!el)return;
   const alive=list.filter(x=>x.e&&x.e.alive).length;
-  $('shN').textContent=`(${list.length}${shbLimit()?'/'+shbLimit():''} rumus · ${alive} aktif)`;
+  $('shN').textContent=`(${list.length} rumus · ${alive} aktif)`;
   const rkArrow=c=>`<span style="font-size:18px;font-weight:800;line-height:1;padding:2px 6px">${c?'▼':'▲'}</span>`;
   const rk=Object.keys(out.mk).map(k=>{const M=out.mk[k],cl=shRkClosed.has('mk:'+k);
     const body=Object.keys(SH_NAME).filter(vk=>M.pos[vk]).map(vk=>{const P=M.pos[vk];
@@ -1192,7 +1126,7 @@ function shbRender(){
       if(!wbIsAdmin()){msg('🔒 Hanya admin');return;}
       if($('rhMode').value!=='auto'){msg('Hanya mode Otomatis');return;}
       const c=rhCompute();if(!c.ok){msg('Rumus belum valid');return;}
-      const n=shbAdd([shbMake($('market').value,$('rhDay').value,c.vk,c.spec,c.base,c.L,c.P)]);msg(n?'Tersimpan ✓':(shbCutIdx.length?shbFullMsg():'Sudah ada di bank'));return;
+      const n=shbAdd([shbMake($('market').value,$('rhDay').value,c.vk,c.spec,c.base,c.L,c.P)]);msg(n?'Tersimpan ✓':'Sudah ada di bank');return;
     }
     if(t.id==='shRefresh'){shbRender();return;}
     if(t.id==='shDelPatah'){shbSet(shbGet().filter(it=>{const e=shEval(it);return !e||e.alive;}));shbRender();return;}
@@ -1214,7 +1148,7 @@ function shbRender(){
     const idx=[...box.querySelectorAll('input[data-ck]:checked')].map(c=>+c.dataset.ck);
     if(!idx.length||!ctx){t.textContent='Centang dulu minimal 1';setTimeout(()=>t.textContent='💾 Simpan dicentang ke Bank',1600);return;}
     const day=$('rhDay').value,n=shbAdd(idx.map(i=>shbMake(ctx.mkt,day,ctx.vk,F[i].sp,F[i].base,ctx.L,ctx.P)));
-    const cutN=shbCutIdx.length;idx.forEach((i,k)=>{if(shbCutIdx.includes(k))return;const c=box.querySelector('input[data-ck="'+i+'"]');if(c&&c.parentNode)c.parentNode.remove();});   // yang sudah masuk Bank otomatis hilang dari hasil scan; yang tidak muat tetap ada
+    idx.forEach(i=>{const c=box.querySelector('input[data-ck="'+i+'"]');if(c&&c.parentNode)c.parentNode.remove();});   // yang sudah masuk Bank otomatis hilang dari hasil scan
     if(!box.querySelector('input[data-ck]')){
       const act=$('rhGab')&&$('rhGab').parentNode;if(act)act.remove();
       ['rhGabBox','rhGabCopy'].forEach(id=>{const e=$(id);if(e)e.remove();});
@@ -1222,7 +1156,7 @@ function shbRender(){
     }else{
       const g=$('rhGab');if(g)g.textContent='Gabung (0 dipilih)';
       ['rhGabBox','rhGabCopy'].forEach(id=>{const e=$(id);if(e)e.style.display='none';});
-      t.textContent=cutN?(n?`Tersimpan ${n} · ${cutN} tidak muat (batas ${shbLimit()})`:shbFullMsg()):`Tersimpan ${n} baru ✓`;setTimeout(()=>t.textContent='💾 Simpan dicentang ke Bank',cutN?3200:1800);
+      t.textContent=`Tersimpan ${n} baru ✓`;setTimeout(()=>t.textContent='💾 Simpan dicentang ke Bank',1800);
     }
   });
 })();
@@ -1241,7 +1175,7 @@ function shbGabText(ids,extra){
   for(let r=0;r<n;r++){
     const last=R[0][r].last;
     const sets=items.map((x,k)=>{const V=VARS[x.it.vk],row=R[k][r],S=setOf(x.it.base,row.v,V.mod);
-      return {t:V.rng?RO(V,S,x=>x,','):S.map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':''),hit:!last&&rhHit(row,S,V)};});
+      return {t:V.rng?RO(V,S,x=>x,','):bbC(V,S).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':''),hit:!last&&rhHit(row,S,V)};});
     const hit=sets.every(z=>z.hit);          // gabungan HIT hanya bila SEMUA rumus hit (sama seperti bank lain)
     if(!last)hits.push(hit);
     lines.push(`${R[0][r].res} : ${sets.map(z=>z.t).join(' vs ')}${last?' ?':(hit?'':' ✗')}`);
@@ -1251,7 +1185,7 @@ function shbGabText(ids,extra){
   const out=['⭐ WONGBAGUS PREDICTION — GABUNG TREK','📍 '+flag+mk0];if(rl)out.push('📝 Rumus : '+rl);out.push('');
   items.forEach((x,k)=>out.push(` Code ${k+1} : ${rhKeyName(x.it.spec,false)}.${RH_VCODE[x.it.vk]}`));
   out.push('');lines.forEach(l=>out.push(l));out.push('');
-  out.push(lbAll+' : '+items.map((x,k)=>{const V=VARS[x.it.vk];const SS=setOf(x.it.base,R[k][n-1].v,V.mod);return V.rng?RO(V,SS,x=>x,','):SS.map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');}).join(' vs '));
+  out.push(lbAll+' : '+items.map((x,k)=>{const V=VARS[x.it.vk];const SS=setOf(x.it.base,R[k][n-1].v,V.mod);return V.rng?RO(V,SS,x=>x,','):bbC(V,SS).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');}).join(' vs '));
   out.push('===============');out.push(`${hits.length} putaran | patah ${patah}x`);out.push('');out.push(RH_LINK);
   return {txt:out.join('\n')};
 }
@@ -1265,32 +1199,7 @@ function shbGabText(ids,extra){
     if(t.id==='shGab'){
       const r=shbGabText(shbGet().filter(it=>shSel.has(it.id)).map(it=>it.id));
       if(r.err){t.textContent=r.err;setTimeout(()=>shbRender(),1800);return;}
-      $('shGabBox').value=r.txt;$('shGabBox').style.display='';$('shGabCopy').style.display='';$('shGabBlog').style.display='';$('shBiasaBlog').style.display='';return;
-    }
-    if(t.id==='shGabBlog'){
-      const lab='📤 Kirim gabungan ke Blog',msg=m=>{t.textContent=m;setTimeout(()=>t.textContent=lab,3500);};
-      if(!rkIsAdmin()){msg('🔒 Hanya admin');return;}
-      const sel=shbGet().filter(it=>shSel.has(it.id)),r=shbGabText(sel.map(it=>it.id));
-      if(r.err||!sel.length){msg(r.err||'Centang dulu minimal 1 rumus');return;}
-      const mk=sel[0].mkt,vks=[...new Set(sel.map(it=>it.vk))];
-      const lb=vks.map(v=>WBR_MAP[v]||SH_NAME[v]||v).join(' + ');
-      const c=shChunk(sel.map(it=>it.id));if(!c.parts.length){msg('Data kurang untuk dikirim');return;}
-      const posts=c.parts.map((p,i)=>{let T=p.txt;
-        if(vks.length>1&&!/Rumus\s*[:：]/i.test(T)){const L=T.split('\n'),k=L.findIndex(l=>/WONGBAGUS PREDICTION/i.test(l));if(k>=0){L.splice(Math.min(k+2,L.length),0,'📝 Rumus : '+lb);T=L.join('\n');}}
-        let h=0;for(let j=0;j<T.length;j++)h=(h*31+T.charCodeAt(j))|0;
-        return {id:'gb|'+mk+'|'+(h>>>0).toString(36),judul:(mk+' · '+lb+(c.parts.length>1?' ('+(i+1)+'/'+c.parts.length+')':'')).slice(0,120),isi:T};});
-      t.textContent='Mengirim…';
-      try{const m=await wbKirim(posts);msg((m||'Terkirim ✓')+(c.parts.length>1?' · dipecah '+c.parts.length+' postingan':''));}catch(_){msg('Gagal kirim');}
-      return;
-    }
-    if(t.id==='shBiasaBlog'){
-      if(!rkIsAdmin()){msg('🔒 Hanya admin');return;}
-      const ids=shbGet().filter(it=>shSel.has(it.id)).map(it=>it.id);
-      if(!ids.length){msg('Centang dulu minimal 1 rumus');return;}
-      const P=shBiasaPosts(ids);if(!P.posts.length){msg('Data kurang untuk dikirim');return;}
-      t.textContent='Mengirim…';
-      try{const m=await wbKirim(P.posts);msg((m||'Terkirim ✓ '+P.posts.length+' postingan')+(P.skip?' · '+P.skip+' dilewati':''));}catch(_){msg('Gagal kirim');}
-      return;
+      $('shGabBox').value=r.txt;$('shGabBox').style.display='';$('shGabCopy').style.display='';return;
     }
     if(t.id==='shGabCopy'){
       const ta=$('shGabBox'),txt=ta.value;let ok=false;
@@ -1371,8 +1280,7 @@ function shGroupHtml(g,rowFn){
   return `<div style="margin-top:12px;border:1px solid #f5b800;border-radius:10px;padding:0 8px 4px">`
    +`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0">`
    +`<a href="#" data-shgrp="${k}" style="flex:1 1 140px;text-decoration:none;color:inherit"><b>📍 ${shEsc(g.mkt)}</b> <span style="color:#777;font-size:12.5px">· ${g.items.length} rumus · ${alive} aktif</span> <span>${closed?'▼':'▲'}</span></a>`
-   +`<button data-shgpick="${k}" style="padding:4px 10px">Pilih aktif</button>`
-   +((typeof rkIsAdmin==='function'&&rkIsAdmin())?`<button data-shgsend="${k}" style="padding:4px 10px;background:#ffc933;color:#10132a;font-weight:700">📤 Kirim</button>`:'')+`</div>`
+   +`<button data-shgpick="${k}" style="padding:4px 10px">Pilih aktif</button></div>`
    +(closed?'':trkGrouped(g.items,rowFn))+`</div>`;
 }
 const shHash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
@@ -1414,8 +1322,6 @@ async function shCopyText(txt,btn,label,ta){
     const t=e.target,q=s=>t.closest&&t.closest(s);
     let a=q('[data-shgrp]');
     if(a){e.preventDefault();const k=shDec(a.dataset.shgrp);if(shGrpClosed.has(k))shGrpClosed.delete(k);else shGrpClosed.add(k);shbRender();return;}
-    a=q('[data-shgsend]');
-    if(a){e.preventDefault();shSendMarket(shDec(a.dataset.shgsend),a);return;}
     a=q('[data-shgpick]');
     if(a){const k=shDec(a.dataset.shgpick);shbGet().forEach(it=>{if(it.mkt!==k)return;const x=shEval(it);if(x&&x.alive)shSel.add(it.id);});shGrpClosed.delete(k);shbRender();return;}  });
 })();
@@ -1455,9 +1361,9 @@ const mlMarkets=()=>[...new Set(DATA.map(d=>d.market))];
 const MV_KEY='wb_harian_mvars_v1';let MVSEL=new Set();
 try{const a=JSON.parse(localStorage.getItem(MV_KEY)||'[]');if(Array.isArray(a))MVSEL=new Set(a.filter(k=>VARS[k]));}catch(e){}
 const mvSave=()=>{try{localStorage.setItem(MV_KEY,JSON.stringify([...MVSEL]));}catch(e){}};
-const MV_GROUPS=[['Ai',['ai2dd','ai2dt','ai2db']],['Jarak Lemah',['jlac','jlck','jlke']],['Selisih',['sel2dd','sel2dt','sel2db']],['Jumlah',['jd','jt','j2d','j3d','j4d']],['Jumlah Besar Kecil',['jbkac','jbkck','jbke','jbk3d','jbk4d']],['Jalur',['jld','jlt','jl']],['Shio',['shd','sht','sh']],['Pos',['as','cop','kep','eko']],['Besar Kecil Pos',['bkas','bkcop','bkkep','bkeko']],['Ganjil Genap Pos',['gjas','gjcop','gjkep','gjeko']],['Besar Kecil Ai',['bk2dd','bk2dt','bk2db']],['Ganjil Genap Ai',['gj2dd','gj2dt','gj2db']],['Off Ai',['offai2dd','offai2dt','offai2db']],['Off Jumlah',['offj2dd','offj2dt','offj2db','offj3d','offj4d']],['Off Jalur',['offjld','offjlt','offjl']],['Off Shio',['offshd','offsht','offsh']],['Off 3D · 4D',['off3d','off4d']],['Off Pos',['offas','offcop','offkep','offeko']],['Off Selisih',['offsl2dd','offsl2dt','offsl2db']]];
+const MV_GROUPS=[['BBFS',['bbfsac','bbfsck','bbfske','bbfs3d','bbfs4d']],['Ai',['ai2dd','ai2dt','ai2db']],['Jarak Lemah',['jlac','jlck','jlke']],['Selisih',['sel2dd','sel2dt','sel2db']],['Jumlah',['jd','jt','j2d','j3d','j4d']],['Jumlah Besar Kecil',['jbkac','jbkck','jbke','jbk3d','jbk4d']],['Jalur',['jld','jlt','jl']],['Shio',['shd','sht','sh']],['Pos',['as','cop','kep','eko']],['Besar Kecil Pos',['bkas','bkcop','bkkep','bkeko']],['Ganjil Genap Pos',['gjas','gjcop','gjkep','gjeko']],['Besar Kecil Ai',['bk2dd','bk2dt','bk2db']],['Ganjil Genap Ai',['gj2dd','gj2dt','gj2db']],['Off Ai',['offai2dd','offai2dt','offai2db']],['Off Jumlah',['offj2dd','offj2dt','offj2db','offj3d','offj4d']],['Off Jalur',['offjld','offjlt','offjl']],['Off Shio',['offshd','offsht','offsh']],['Off 3D · 4D',['off3d','off4d']],['Off Pos',['offas','offcop','offkep','offeko']],['Off Selisih',['offsl2dd','offsl2dt','offsl2db']]];
 const MV_GROUPED=new Set(MV_GROUPS.flatMap(g=>g[1]));
-const MV_SHORT={ai2dd:'AC',ai2dt:'CK',ai2db:'KE',jlac:'AC',jlck:'CK',jlke:'KE',sel2dd:'AC',sel2dt:'CK',sel2db:'KE',jd:'AC',jt:'CK',j2d:'KE',jld:'AC',jlt:'CK',jl:'KE',as:'AS',cop:'CP',kep:'KP',eko:'EK',offas:'AS',offcop:'CP',offkep:'KP',offeko:'EK',offsl2dd:'AC',offsl2dt:'CK',offsl2db:'KE',bkas:'AS',bkcop:'CP',bkkep:'KP',bkeko:'EK',gjas:'AS',gjcop:'CP',gjkep:'KP',gjeko:'EK',offai2dd:'AC',offai2dt:'CK',offai2db:'KE',offj2dd:'AC',offj2dt:'CK',offj2db:'KE',offjld:'AC',offjlt:'CK',offjl:'KE',offshd:'AC',offsht:'CK',offsh:'KE',off3d:'3D',off4d:'4D',j3d:'3D',j4d:'4D',offj3d:'3D',offj4d:'4D',jbkac:'AC',jbkck:'CK',jbke:'KE',jbk3d:'3D',jbk4d:'4D',shd:'AC',sht:'CK',sh:'KE',bk2dd:'AC',bk2dt:'CK',bk2db:'KE',gj2dd:'AC',gj2dt:'CK',gj2db:'KE'};
+const MV_SHORT={bbfsac:'AC',bbfsck:'CK',bbfske:'KE',bbfs3d:'3D',bbfs4d:'4D',ai2dd:'AC',ai2dt:'CK',ai2db:'KE',jlac:'AC',jlck:'CK',jlke:'KE',sel2dd:'AC',sel2dt:'CK',sel2db:'KE',jd:'AC',jt:'CK',j2d:'KE',jld:'AC',jlt:'CK',jl:'KE',as:'AS',cop:'CP',kep:'KP',eko:'EK',offas:'AS',offcop:'CP',offkep:'KP',offeko:'EK',offsl2dd:'AC',offsl2dt:'CK',offsl2db:'KE',bkas:'AS',bkcop:'CP',bkkep:'KP',bkeko:'EK',gjas:'AS',gjcop:'CP',gjkep:'KP',gjeko:'EK',offai2dd:'AC',offai2dt:'CK',offai2db:'KE',offj2dd:'AC',offj2dt:'CK',offj2db:'KE',offjld:'AC',offjlt:'CK',offjl:'KE',offshd:'AC',offsht:'CK',offsh:'KE',off3d:'3D',off4d:'4D',j3d:'3D',j4d:'4D',offj3d:'3D',offj4d:'4D',jbkac:'AC',jbkck:'CK',jbke:'KE',jbk3d:'3D',jbk4d:'4D',shd:'AC',sht:'CK',sh:'KE',bk2dd:'AC',bk2dt:'CK',bk2db:'KE',gj2dd:'AC',gj2dt:'CK',gj2db:'KE'};
 function mvSanitize(){   // semua kelompok (Ai, Jarak Lemah, Selisih, Jumlah, Jalur, Shio, Pos, Besar Kecil, Ganjil Genap, Off ...) boleh bareng; rumus lain (cb, ai3d) hanya sendiri
   const all=[...MVSEL],g=all.filter(k=>MV_GROUPED.has(k)),s=all.filter(k=>!MV_GROUPED.has(k));
   if(g.length)s.forEach(k=>MVSEL.delete(k));else s.slice(1).forEach(k=>MVSEL.delete(k));
@@ -1483,7 +1389,7 @@ function mlRender(){
     const head=`<div style="font-weight:700;margin-top:10px">${shEsc(x.mkt)} · ${V.name}</div>`;
     if(r.err)return `<div class="mlb">${head}<div style="color:var(--off);font-size:13px">${shEsc(r.err)}</div></div>`;
     return `<div class="mlb" data-bi="${bi}">${head}<div style="font-size:12.5px;color:var(--mut)">${r.count} hasil · basis ${r.N} digit · patah ${r.P} · ${r.L} baris${r.cancelled?' (belum selesai)':''}${r.stopped?' · ⏹ stop otomatis ('+r.stop+' trek)':''}</div><div style="margin:4px 0;max-height:220px;overflow:auto">`
-      +(r.top.length?r.top.map((f,i)=>`<div><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}"${keep.has(bi+':'+i)?' checked':''} style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><span data-mlview="${bi}:${i}" style="font-size:13px;flex:1 1 auto;cursor:pointer">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${f.pred.map(fmt).join(mod!==10?',':'')}${r.E?` · lama ${f.old}/${r.E}`:''} · ×${f.n}</span><button data-mlview="${bi}:${i}" style="padding:3px 10px;flex:0 0 auto">🔍 Lihat</button></div><div data-mlpv="${bi}:${i}"></div></div>`).join(''):'<div style="color:var(--mut)">Tidak ada.</div>')
+      +(r.top.length?r.top.map((f,i)=>`<div><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}"${keep.has(bi+':'+i)?' checked':''} style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><span data-mlview="${bi}:${i}" style="font-size:13px;flex:1 1 auto;cursor:pointer">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${bbC(V,f.pred).map(fmt).join(mod!==10?',':'')}${r.E?` · lama ${f.old}/${r.E}`:''} · ×${f.n}</span><button data-mlview="${bi}:${i}" style="padding:3px 10px;flex:0 0 auto">🔍 Lihat</button></div><div data-mlpv="${bi}:${i}"></div></div>`).join(''):'<div style="color:var(--mut)">Tidak ada.</div>')
       +`</div>`+(r.top.length?`<div class="row"><button data-mlpick="${bi}">Pilih 5 teratas</button><button class="pri" data-mlgab="${bi}">Gabung (dicentang)</button></div><textarea data-mlbox rows="12" readonly style="display:none;width:100%;font-family:monospace;font-size:13px"></textarea><button class="pri" data-mlcopy style="display:none;width:100%;margin:4px 0">Salin gabungan</button>`:'')+`</div>`;
   }).join('');
   out.querySelectorAll('.mlb[data-bi]').forEach(el=>{const x=MLRES[+el.dataset.bi];el._found=x.r.top;el._ctx={vk:x.vk,L:x.r.L,P:x.r.P,mkt:x.mkt,day:x.r.day};});
@@ -1536,9 +1442,8 @@ function mlInit(){
     if($('rhMode').value!=='auto'){t.textContent='Hanya mode Otomatis';setTimeout(()=>t.textContent='💾 Simpan dicentang ke Bank',1600);return;}let n=0,pil=0,full=0;const sv=[];
     $('mlOut').querySelectorAll('.mlb[data-bi]').forEach(el=>{
       const F=el._found||[],ctx=el._ctx,idx=[...el.querySelectorAll('input[data-ck]:checked')].map(c=>+c.dataset.ck);
-      if(!idx.length||!ctx)return;pil+=idx.length;
-      n+=shbAdd(idx.map(i=>shbMake(ctx.mkt,ctx.day,ctx.vk,F[i].sp,F[i].base,ctx.L,ctx.P)));full+=shbCutIdx.length;
-      sv.push([+el.dataset.bi,idx.filter((_,k)=>!shbCutIdx.includes(k))]);
+      if(!idx.length||!ctx)return;pil+=idx.length;sv.push([+el.dataset.bi,idx]);
+      n+=shbAdd(idx.map(i=>shbMake(ctx.mkt,ctx.day,ctx.vk,F[i].sp,F[i].base,ctx.L,ctx.P)));
     });
     if(sv.length){   // hasil yang sudah masuk Bank otomatis hilang dari daftar scan
       $('mlOut').querySelectorAll('input[data-ck]').forEach(c=>c.checked=false);
@@ -1546,7 +1451,7 @@ function mlInit(){
       MLRES=MLRES.filter(x=>!(x._saved&&(!x.r.top||!x.r.top.length)));
       MLVIEW.clear();mlRender();
     }
-    t.textContent=!pil?'Centang dulu minimal 1':`Tersimpan ${n} baru ✓`+(full?' · '+full+' tidak muat (batas '+shbLimit()+')':'');
+    t.textContent=!pil?'Centang dulu minimal 1':`Tersimpan ${n} baru ✓`+(full?' · bank penuh':'');
     setTimeout(()=>t.textContent='💾 Simpan dicentang ke Bank',1900);
   };
   $('mlOut').addEventListener('click',async e=>{
@@ -1706,7 +1611,6 @@ function showRes(list,tot,votes){
   if(more)h+=`<div class="hint">${more} LN dengan patah lebih dari 40 tidak ditampilkan.</div>`;
   $('groups').innerHTML=h;
   $('groups').querySelectorAll('textarea.pt').forEach(addGrip);
-  if(N===2&&typeof r4feed==='function'){try{r4feed(by);}catch(_){}}
   return keys.length?keys[0]:null;
 }
 function addGrip(ta){
@@ -1778,99 +1682,6 @@ $('use').onclick=()=>{
   const t=toks($('out').value,N);if(!t.length){flash($('use'),'Belum ada hasil','Jadikan LN dasar');return;}
   $('dasar').value=t.join('*');drawGrid(null);flash($('use'),'Dipakai ✓','Jadikan LN dasar');
 };
-/* ===== Rekap 4D / 3D otomatis dari 2D Depan / Tengah / Belakang ===== */
-const R4K='wb_rek4d_v2',R4P=['Depan','Tengah','Belakang'],R4G={AC:'Depan',CK:'Tengah',KE:'Belakang'};
-let R2={};
-$('r4Pos').innerHTML=R4P.map(k=>`<div class="r4box"><div class="ph"><span>2D ${k} · <span id="r4n${k}">0</span> LN</span></div><div class="r4row"><b>Patah</b><input id="r4p${k}" data-r4p="${k}" placeholder="mis. 6 atau 1-13 (kosong = Angka Jadi)"></div><div class="hint" id="r4a${k}">Belum ada rekap 2D untuk ${k}.</div><textarea id="r4${k}" rows="2" data-r4="${k}" placeholder="LN 2D ${k} (terisi otomatis, bisa diedit)"></textarea><div class="hint" style="padding-top:6px;color:#ff8d84"><b>OFF 2D ${k}</b> — digit yang mati total di posisi ${k} · <span id="r4no${k}">0</span> digit</div><textarea id="r4o${k}" rows="1" data-r4x="1" placeholder="OFF digit ${k}, mis. 12345678"></textarea><div class="hint" id="r4ok${k}" style="padding-top:6px"></div></div>`).join('');
-function r4parse(t){
-  const ps=new Set();
-  String(t).replace(/\s*[-–]\s*/g,'-').split(/[,\s]+/).filter(Boolean).forEach(x=>{
-    const m=/^(\d+)(?:-(\d+))?$/.exec(x);if(!m)return;
-    let a=+m[1],b=m[2]===undefined?a:+m[2];if(a>b)[a,b]=[b,a];
-    for(let i=a;i<=Math.min(b,100);i++)ps.add(i);
-  });
-  return ps;
-}
-function r4off(pos){return new Set([...$('r4o'+pos).value.replace(/\D/g,'')]);}
-function r4set(pos){return new Set(toks($('r4'+pos).value,2));}
-function r4save(){try{const o={R2,p:{},ln:{}};R4P.forEach(k=>{o.p[k]=$('r4p'+k).value;o.ln[k]=$('r4'+k).value;});o.ai=$('r4ai').value;o.o2={};R4P.forEach(k=>{o.o2[k]=$('r4o'+k).value;});o.off=$('r4off').value;localStorage.setItem(R4K,JSON.stringify(o));}catch(_){}}
-function r4fill(pos){
-  const d=R2[pos],box=$('r4a'+pos);
-  if(!d){box.textContent='Belum ada rekap 2D untuk '+pos+'.';return;}
-  const keys=Object.keys(d.by).map(Number).sort((x,y)=>x-y),txt=$('r4p'+pos).value.trim();
-  let use;
-  if(!txt)use=keys.length?[keys[0]]:[];
-  else{const ps=r4parse(txt);use=keys.filter(k=>ps.has(k));}
-  const arr=[...new Set(use.flatMap(k=>d.by[k]))].sort();
-  $('r4'+pos).value=arr.join('*');
-  const ur=use.length?(use.length===1?'Patah '+use[0]:'Patah '+use[0]+'–'+use[use.length-1]+' ('+use.length+' tingkat)'):'tidak ada Patah yang cocok';
-  box.textContent=`Dari rekap ${d.lab}: ${txt?ur:'Angka Jadi · '+ur} → ${arr.length} LN · tersedia Patah ${keys.length?keys[0]+'–'+keys[keys.length-1]:'-'}`;
-}
-function r4render(){
-  const D=r4set('Depan'),T=r4set('Tengah'),B=r4set('Belakang'),sep=$('sep').value,o4=[],o3=[];
-  R4P.forEach(k=>$('r4n'+k).textContent=r4set(k).size);
-  const AI=$('r4ai').value.split('\n').map(x=>new Set(x.replace(/\D/g,''))).filter(z=>z.size),OFF=new Set(toks($('r4off').value,4));
-  $('r4nAI').textContent=AI.length;$('r4nOF').textContent=OFF.size;
-  const XD=r4off('Depan'),XT=r4off('Tengah'),XB=r4off('Belakang');
-  R4P.forEach(k=>{const X=r4off(k),L=r4set(k),el=$('r4ok'+k);$('r4no'+k).textContent=X.size;
-    if(!X.size){el.textContent='';return;}
-    const ok=[];for(let v=0;v<100;v++){const t=pad(v,2);if(X.has(t[0])||X.has(t[1]))continue;if(L.size&&!L.has(t))continue;ok.push(t);}
-    el.textContent='Sisa angka on: '+(ok.join('*')||'kosong')+' ('+ok.length+')';});
-  if(D.size||T.size||B.size||AI.length||XD.size||XT.size||XB.size)for(let v=0;v<10000;v++){
-    const s=pad(v,4);
-    if(OFF.has(s))continue;
-    if(XD.has(s[0])||XD.has(s[1])||XT.has(s[1])||XT.has(s[2])||XB.has(s[2])||XB.has(s[3]))continue;
-    if(D.size&&!D.has(s.slice(0,2)))continue;
-    if(T.size&&!T.has(s.slice(1,3)))continue;
-    if(B.size&&!B.has(s.slice(2,4)))continue;
-    if(AI.length&&!AI.every(z=>[...s].some(d=>z.has(d))))continue;
-    o4.push(s);
-  }
-  if(T.size||B.size||XT.size||XB.size)for(let v=0;v<1000;v++){
-    const s=pad(v,3);
-    if(XT.has(s[0])||XT.has(s[1])||XB.has(s[1])||XB.has(s[2]))continue;
-    if(T.size&&!T.has(s.slice(0,2)))continue;
-    if(B.size&&!B.has(s.slice(1,3)))continue;
-    o3.push(s);
-  }
-  $('r4out').value=o4.join(sep);$('r4nO').textContent=o4.length;
-  $('r4out3').value=o3.join(sep);$('r4n3').textContent=o3.length;
-  const used=[D.size?'Depan':'',T.size?'Tengah':'',B.size?'Belakang':'',AI.length?'AI/CT/CB':'',XD.size?'OFF Depan':'',XT.size?'OFF Tengah':'',XB.size?'OFF Belakang':''].filter(Boolean);
-  $('r4Info').textContent=used.length?`Dipakai: ${used.join(' + ')} → 4D ${o4.length} angka${OFF.size?' (OFF '+OFF.size+' dibuang)':''} · 3D ${o3.length} angka (3D memakai Tengah + Belakang)`:'Belum ada isi — jalankan Rekap 2D di Kelompok AC / CK / KE.';
-  addGrip($('r4out'));addGrip($('r4out3'));r4save();
-}
-function r4feed(by){
-  const g=$('bkGrp').value,pos=$('r4Tgt').value||R4G[g]||'Belakang';
-  const copy={};Object.keys(by).forEach(k=>copy[k]=by[k].slice());
-  R2[pos]={by:copy,lab:{Depan:'AC (depan)',Tengah:'CK (tengah)',Belakang:'KE (belakang)'}[pos]};
-  r4fill(pos);r4render();
-}
-$('r4Card').addEventListener('input',e=>{
-  const t=e.target;if(!t.dataset)return;
-  if(t.dataset.r4p){r4fill(t.dataset.r4p);r4render();}
-  else if(t.dataset.r4||t.dataset.r4x)r4render();
-});
-$('r4Copy').onclick=()=>{const t=$('r4out').value;if(!t){flash($('r4Copy'),'Belum ada hasil','Salin 4D');return;}copyText(t,$('r4Copy'),'Salin 4D',$('r4out'));};
-$('r4Copy3').onclick=()=>{const t=$('r4out3').value;if(!t){flash($('r4Copy3'),'Belum ada hasil','Salin 3D');return;}copyText(t,$('r4Copy3'),'Salin 3D',$('r4out3'));};
-function r4use(n,btn,orig,outId){
-  const t=$(outId).value;if(!t){flash(btn,'Belum ada hasil',orig);return;}
-  const arr=toks(t,n),tb=$('tabs').querySelector('button[data-n="'+n+'"]');
-  if(tb)tb.click();
-  $('dasar').value=arr.join('*');flash(btn,'Dipakai ✓',orig);
-}
-$('r4Use').onclick=()=>r4use(4,$('r4Use'),'Pakai di tab 4D','r4out');
-$('r4Use3').onclick=()=>r4use(3,$('r4Use3'),'Pakai di tab 3D','r4out3');
-$('r4Reset').onclick=()=>{R2={};R4P.forEach(k=>{$('r4o'+k).value='';});$('r4ai').value='';$('r4off').value='';R4P.forEach(k=>{$('r4p'+k).value='';$('r4'+k).value='';r4fill(k);});r4render();};
-$('sep').addEventListener('change',r4render);
-try{
-  const o=JSON.parse(localStorage.getItem(R4K)||'{}');
-  if(o.R2)R2=o.R2;
-  R4P.forEach(k=>{if(o.p&&o.p[k])$('r4p'+k).value=o.p[k];if(o.ln&&o.ln[k])$('r4'+k).value=o.ln[k];if(R2[k])r4fill(k);});
-  R4P.forEach(k=>{if(o.ln&&o.ln[k])$('r4'+k).value=o.ln[k];});
-  if(o.o2)R4P.forEach(k=>{if(o.o2[k])$('r4o'+k).value=o.o2[k];});
-  if(o.ai)$('r4ai').value=o.ai;if(o.off)$('r4off').value=o.off;
-}catch(_){}
-r4render();
 build();
 /* ===== kode, bank otomatis, kirim ke blog ===== */
 const BK=[['Harian','wb_harian_rekap_v1'],['Shio','wb_shio_rekap_v1']];
@@ -2227,90 +2038,29 @@ $('toBlog').onclick=async()=>{
   if(!rkIsAdmin()){msg('🔒 Hanya admin');return;}
   const nums=toks($('out').value,N);if(!nums.length){msg('Belum ada hasil');return;}
   const mk=$('pasaran').value.trim();if(!mk){msg('Isi pasaran dulu');$('pasaran').focus();return;}
+  let W=null;try{W=window.parent&&window.parent!==window?window.parent.WBBlog:null;}catch(_){}
+  if(!W||!W.send){msg('Buka lewat Blog untuk kirim');return;}
   let h=0;const sig=[$('ids').value,$('jml').value,$('sls').value,$('shio').value,$('out').value,$('dasar').value,$('lnoff').value,N].join('|');
   for(let i=0;i<sig.length;i++)h=(h*31+sig.charCodeAt(i))|0;
   const RL=rkLabel||('Rekap '+N+'D'),code='RK'+(rkLabel?rkLabel.slice(6):N+'D')+'-'+(h>>>0).toString(36),ln=last?last.lines:0;
   const isi=`⭐ WONGBAGUS PREDICTION — ${RL.toUpperCase()}\n📍 ${mk}\n📝 Rumus : ${RL}\n\n Code : ${code}\n${nums.join('*')}\n\n${ln} putaran`;
-  try{const m=await wbKirim([{id:'rk|'+code,judul:mk+' · '+RL,isi}]);msg(m||'Terkirim ✓');}catch(_){msg('Gagal kirim');}
+  try{const m=await W.send([{id:'rk|'+code,judul:mk+' · '+RL,isi}],'Rekap',false);msg(m||'Terkirim ✓');}catch(_){msg('Gagal kirim');}
 };
 bkFill();
-/* ===== kirim Bank Harian ke Blog: per pasaran atau semua pasaran (admin) ===== */
-function shSendFill(){
-  const sel=G('shSendMk');if(!sel)return;
-  let mks=[];try{mks=[...new Set(shbSummary().list.filter(x=>x.e&&x.e.alive).map(x=>x.it.mkt))];}catch(e){}
-  const cur=sel.value;
-  sel.innerHTML='<option value="*">Semua pasaran</option>'+mks.map(m=>`<option value="${shEsc(m)}">${shEsc(m)}</option>`).join('');
-  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
-}
-/* alamat Blog (untuk kirim bila halaman ini dibuka sendiri, tidak lewat bingkai Blog) */
-const BLOG_URL='blog.html';
-/* kirim ke Blog: lewat bingkai Blog bila ada; kalau tidak, antrikan lalu buka Blog — Blog yang mengirimkannya (admin harus login di Blog) */
-async function wbKirim(posts){
-  let W=null;try{W=window.parent&&window.parent!==window?window.parent.WBBlog:null;}catch(_){}
-  if(W&&W.send){return await W.send(posts,'Rekap',false);}
-  try{localStorage.setItem('wb_kirim_antri',JSON.stringify({ts:Date.now(),items:posts}));}catch(_){return 'Gagal: penyimpanan browser diblokir';}
-  let w=null;try{w=window.open(BLOG_URL+'#kirim','_blank');}catch(_){}
-  if(!w){try{location.href=BLOG_URL+'#kirim';}catch(_){}}
-  return 'Membuka Blog… dikirim otomatis di sana ('+posts.length+' postingan)';
-}
-/* samakan teks dengan yang dibaca Blog: baris "Code : ..." tunggal (Blog tidak mengenali "Code 1 :" / "Code 2 :") */
-function shBlogText(t){
-  const L=String(t).split('\n'),out=[],codes=[];let at=-1;
-  L.forEach(l=>{const m=l.match(/^\s*Code\s*\d*\s*[:：]\s*(\S.*)$/i);
-    if(m){codes.push(m[1].trim().replace(/\s+/g,'_'));if(at<0){at=out.length;out.push('');}}else out.push(l);});
-  if(at>=0)out[at]=' Code : '+codes.join('+');
-  return out.join('\n');
-}
-/* pecah rumus jadi beberapa gabungan yang masing-masing muat batas isi blog (5000 huruf) */
-const SH_MAXLEN=4800;
-function shChunk(ids){
-  const out=[];let cur=[],txt='',skip=0;const ok=x=>x&&!x.err&&x.txt;
-  for(const id of ids){
-    const x=shbGabText(cur.concat(id)),t=ok(x)?shBlogText(x.txt):'';
-    if(t&&t.length<=SH_MAXLEN){cur.push(id);txt=t;continue;}
-    if(cur.length){out.push({ids:cur,txt});cur=[];txt='';}
-    const y=shbGabText([id]);
-    if(ok(y)){cur=[id];txt=shBlogText(y.txt);}else skip++;
-  }
-  if(cur.length)out.push({ids:cur,txt});
-  return {parts:out,skip};
-}
-/* mode BIASA: satu rumus = satu postingan (seperti kirim trek di Prediksi) */
-function shSingleText(id){const x=shbGabText([id]);if(!x||x.err||!x.txt)return null;return shBlogText(x.txt).replace('⭐ WONGBAGUS PREDICTION — GABUNG TREK','⭐ WONGBAGUS PREDICTION');}
-function shBiasaPosts(ids){const all=shbGet(),posts=[];let skip=0;
-  ids.forEach(id=>{const it=all.find(x=>x.id===id),t=it&&shSingleText(id);if(!t){skip++;return;}
-    let h=0;for(let j=0;j<t.length;j++)h=(h*31+t.charCodeAt(j))|0;
-    posts.push({id:'bs|'+it.mkt+'|'+(it.day||0)+'|'+it.vk+'|'+(h>>>0).toString(36),judul:(it.mkt+' · '+(WBR_MAP[it.vk]||SH_NAME[it.vk]||it.vk)).slice(0,120),isi:t});});
-  return {posts,skip};}
-/* kirim Bank Harian ke Blog untuk satu pasaran (want = nama pasaran) atau semua ('*') */
-async function shSendMarket(want,btn){
-  const lab=btn.textContent,msg=t=>{btn.textContent=t;setTimeout(()=>btn.textContent=lab,3500);};
-  if(!rkIsAdmin()){msg('🔒 Hanya admin');return;}
-  const act=shbSummary().list.filter(x=>x.e&&x.e.alive&&(want==='*'||x.it.mkt===want));
-  if(!act.length){msg('Tidak ada rumus aktif');return;}
-  const mdEl=document.getElementById('shSendMode');
-  if(mdEl&&mdEl.value==='biasa'){const P=shBiasaPosts(act.map(x=>x.it.id));if(!P.posts.length){msg('Data kurang untuk dikirim');return;}btn.textContent='Mengirim…';
-    try{const m=await wbKirim(P.posts);msg((m||'Terkirim ✓ '+P.posts.length+' postingan')+(P.skip?' · '+P.skip+' dilewati':''));}catch(_){msg('Gagal kirim');}return;}
-  const grp=new Map();act.forEach(x=>{const k=[x.it.mkt,x.it.day||0,x.it.vk].join('|');if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x.it.id);});
-  const posts=[];let skip=0;
-  grp.forEach((ids,k)=>{const c=shChunk(ids);skip+=c.skip;const [mk,day,vk]=k.split('|'),n=c.parts.length;
-    c.parts.forEach((p,i)=>{const txt=p.txt;let h=0;for(let j=0;j<txt.length;j++)h=(h*31+txt.charCodeAt(j))|0;
-      posts.push({id:'bk|'+mk+'|'+day+'|'+vk+'|'+(h>>>0).toString(36),judul:(mk+' · '+(WBR_MAP[vk]||SH_NAME[vk]||vk)+(n>1?' ('+(i+1)+'/'+n+')':'')).slice(0,120),isi:txt});});});
-  if(!posts.length){msg('Data kurang untuk dikirim');return;}
-  btn.textContent='Mengirim…';
-  try{const m=await wbKirim(posts);msg((m||'Terkirim ✓ '+posts.length+' postingan')+(skip?' · '+skip+' dilewati':''));}catch(_){msg('Gagal kirim');}
-}
-G('shSendBtn').onclick=()=>shSendMarket(G('shSendMk').value,G('shSendBtn'));
 /* ===== admin (hanya untuk Kirim ke Blog) ===== */
 function rkIsAdmin(){
-  return false; /* kpps: tidak ada Kirim ke Blog */
+  if(window.WB_CODE_OK===true)return true;
   const chk=ls=>{try{for(let i=0;i<ls.length;i++){const k=ls.key(i);if(k&&k.indexOf('wb_logged_member__')===0){const o=JSON.parse(ls.getItem(k)||'null');if(o&&(o.isAdmin===true||o.id==='ADMIN'))return true;}}}catch(e){}return false;};
   try{if(chk(localStorage))return true;}catch(e){}
   try{if(window.parent&&window.parent!==window){if(window.parent.WB_IS_ADMIN===true||chk(window.parent.localStorage))return true;}}catch(e){}
   return false;
 }
-function admOpen(){$('admSend').style.display='';const sb=G('shAdmSend');if(sb){sb.style.display='';shSendFill();}try{shbRender();}catch(e){}}
+function admOpen(){$('admSend').style.display='';$('gate').style.display='none';}
 function admCheck(){if(rkIsAdmin()){admOpen();return true;}return false;}
+try{if(sessionStorage.getItem('rkOpen')==='1')window.WB_CODE_OK=true;}catch(e){}
+$('gate').addEventListener('input',()=>{
+  if($('gate').value.trim()==='240306'){window.WB_CODE_OK=true;try{sessionStorage.setItem('rkOpen','1');}catch(e){}admOpen();}
+});
 if(!admCheck()){const iv=setInterval(()=>{if(admCheck())clearInterval(iv);},2000);}
 
 /* ===== otomatis: ikut Bank Harian ===== */
@@ -2325,7 +2075,7 @@ function autoRun(now){
 }
 window.rkAutoRun=autoRun;
 // bank berubah → rekap ulang
-if(typeof shbRender==='function'){const o=shbRender;shbRender=function(){const r=o.apply(this,arguments);autoRun(false);bkSumRefresh();shbSync();try{if(G('shAdmSend').style.display==='')shSendFill();}catch(e){}return r;};}
+if(typeof shbRender==='function'){const o=shbRender;shbRender=function(){const r=o.apply(this,arguments);autoRun(false);bkSumRefresh();return r;};}
 // ganti pasaran di atas → ikuti
 if(G('market'))G('market').addEventListener('change',()=>{userPicked=false;autoRun(false);bkSumRefresh();});
 // ganti tab 2D/3D/4D → rekap ulang
@@ -2371,7 +2121,7 @@ bkFill();autoRun(false);bkSumRefresh();
     var b=document.createElement('button'); b.type='button'; b.textContent='✕ Tutup'; bar.appendChild(b);
     ta.parentNode.insertBefore(bar,ta);
     function sync(){ bar.style.display=(ta.style.display==='none')?'none':''; }
-    b.onclick=function(){ ta.style.display='none'; var c=copyId&&$(copyId); if(c) c.style.display='none'; var gb=(copyId==='shGabCopy')&&$('shGabBlog'); if(gb) gb.style.display='none'; sync(); };
+    b.onclick=function(){ ta.style.display='none'; var c=copyId&&$(copyId); if(c) c.style.display='none'; sync(); };
     sync(); new MutationObserver(sync).observe(ta,{attributes:true,attributeFilter:['style']});
   }
   [['rhCopyBox',''],['shGabBox','shGabCopy'],['shCopyBox','']].forEach(function(p){ taBar($(p[0]),p[1]); });
